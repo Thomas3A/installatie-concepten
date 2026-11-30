@@ -9,7 +9,7 @@ Alleen de standaardbibliotheek + numpy (voor laden JSON-data) — het model zelf
 zodat elke regel direct naar TypeScript te vertalen is.
 """
 from __future__ import annotations
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field, asdict, replace
 import json, math
 
 # ----------------------------------------------------------------------------
@@ -51,6 +51,26 @@ STOOKLIJN_PRESETS = {  # (T_aanvoer bij T_e,ontwerp, T_retour bij ontwerp, T_aan
 
 # Capaciteitsfactor lucht/water-WP t.o.v. A7/W35 (incl. ontdooien), lineair geïnterpoleerd, geklemd
 CAP_FACTOR = [(-20, 0.55), (-15, 0.62), (-10, 0.70), (-7, 0.76), (2, 0.86), (7, 1.00), (15, 1.10), (25, 1.15)]
+
+# Warmtebron (spec §5.2a). 'lucht' = lucht/water-WP (bron buitenlucht, vermogen bij A7/W35);
+# 'bodemlus' = water/water-WP op een gesloten bodemlus (brine, B0/W35; gebruikelijk bij woningen);
+# 'wko' = water/water-WP op een open WKO-bron (warme bron, W10/W35; gebruikelijk bij kantoren).
+BRONNEN = ("lucht", "bodemlus", "wko")
+# standaard per bron: (eta_carnot, T_bron [°C], dT_bron [K], f_bronpomp [kW_el per kW onttrokken bronwarmte])
+#   bodemlus: T_bron = ongestoorde bodemtemperatuur, dT_bron = afkoeling van de brine bij aanhoudende vollast
+#   wko:      T_bron = warme bron aan het begin van het stookseizoen, dT_bron = daling over het stookseizoen
+BRON_DEFAULTS = {
+    "lucht": (0.45, 0.0, 0.0, 0.0),
+    "bodemlus": (0.50, 10.0, 12.0, 0.02),
+    "wko": (0.50, 14.0, 4.0, 0.03),
+}
+BRON_NOMINAAL_T = {"bodemlus": 0.0, "wko": 10.0}   # brontemperatuur van het beoordelingspunt (B0/W35, W10/W35)
+CAP_HELLING_WATER = 0.025                          # water/water: capaciteit +2,5 % per K brontemperatuur
+CAP_GRENZEN_WATER = (0.70, 1.30)
+TAU_BODEM_KORT = 6.0                               # h: boorgat en brine (uren)
+TAU_BODEM_LANG = 720.0                             # h: afkoeling van de bodem rond de lus (seizoen)
+AANDEEL_BODEM_LANG = 0.5
+WKO_SEIZOEN_START = 5088                           # uurindex 1 augustus 00:00: begin van het WKO-stookseizoen
 
 # Tapwaterprofiel woning (fractie van dagverbruik per uur MET), wordt genormaliseerd
 TAP_PROFIEL = [0.005, 0.003, 0.002, 0.002, 0.005, 0.02, 0.07, 0.12, 0.10, 0.05, 0.04, 0.035,
@@ -102,6 +122,10 @@ class Warmtepomp:
     stooklijn: str = "MT"            # preset
     T_wp_max: float = 60.0           # °C max aanvoer WP (55 R32/R410A, 65-75 R290/CO2)
     P_bijstook: float = 0.0          # kW elektrisch bijstookelement (COP 1), 0 = geen
+    bron: str = "lucht"              # 'lucht' | 'bodemlus' | 'wko' (zie BRON_DEFAULTS)
+    T_bron: float = 0.0              # °C, alleen water/water (betekenis per bron: zie BRON_DEFAULTS)
+    dT_bron: float = 0.0             # K, alleen water/water
+    f_bronpomp: float = 0.0          # kW_el bronpomp per kW onttrokken bronwarmte; 0 bij lucht (ventilator zit in de COP)
 
     @property
     def T_sup_ontwerp(self): return STOOKLIJN_PRESETS[self.stooklijn][0]
@@ -111,6 +135,11 @@ class Warmtepomp:
     def T_sup_min(self): return STOOKLIJN_PRESETS[self.stooklijn][2]
     @property
     def T_buf_max(self): return self.T_wp_max - 2.0   # 2 K aanlegverschil
+
+def warmtepomp(P_th_nom: float, bron: str = "lucht", **kw) -> Warmtepomp:
+    """Warmtepomp met de standaardwaarden van de bron (Carnot-rendement en bronparameters)."""
+    eta, T, dT, f = BRON_DEFAULTS[bron]
+    return Warmtepomp(P_th_nom, **{"eta_carnot": eta, "bron": bron, "T_bron": T, "dT_bron": dT, "f_bronpomp": f, **kw})
 
 @dataclass
 class Buffer:
@@ -166,6 +195,24 @@ def cop(wp: Warmtepomp, T_e: float, T_sup: float) -> float:
     c = wp.eta_carnot * (T_sup + 273.15) / dT * f_ontdooi(T_e)
     return min(max(c, 1.2), 7.0)
 
+def cap_factor_bron(wp: Warmtepomp, T_bron: float) -> float:
+    """Capaciteitsfactor t.o.v. het beoordelingspunt van de bron (lucht: A7/W35-tabel, water: lineair, geklemd)."""
+    if wp.bron == "lucht": return cap_factor(T_bron)
+    lo, hi = CAP_GRENZEN_WATER
+    return min(max(1.0 + CAP_HELLING_WATER * (T_bron - BRON_NOMINAAL_T[wp.bron]), lo), hi)
+
+def cop_wp(wp: Warmtepomp, T_bron: float, T_sup: float) -> float:
+    """COP van de warmtepomp zelf. Lucht: met ontdooifactor (cop()); water/water: zonder ontdooien."""
+    if wp.bron == "lucht": return cop(wp, T_bron, T_sup)
+    dT = max(T_sup - T_bron, 8.0)
+    return min(max(wp.eta_carnot * (T_sup + 273.15) / dT, 1.2), 7.0)
+
+def cop_systeem(wp: Warmtepomp, T_bron: float, T_sup: float) -> float:
+    """COP inclusief bronpomp: P_pomp = f_bronpomp · Q_bron met Q_bron = Q · (1 − 1/COP_wp)."""
+    c = cop_wp(wp, T_bron, T_sup)
+    if wp.f_bronpomp <= 0: return c
+    return 1.0 / (1.0 / c + wp.f_bronpomp * (1.0 - 1.0 / c))
+
 def stooklijn(wp: Warmtepomp, gb: Gebouw, T_e: float) -> float:
     """Weersafhankelijke aanvoertemperatuur, lineair tussen T_e,ontwerp en 15 °C."""
     if T_e <= gb.T_e_ontwerp: return wp.T_sup_ontwerp
@@ -211,6 +258,35 @@ def tapvraag(gb: Gebouw, t: int) -> float:  # kWh in dit uur
     if not gb.tapwater_aan: return 0.0
     return gb.E_tap_dag * TAP_PROFIEL[t % 24] / _tap_sum
 
+def _filter_cyclisch(x: list[float], tau: float) -> list[float]:
+    """1e-orde filter, twee rondes over het jaar (cyclisch ingeregeld); de tweede ronde is de uitkomst."""
+    a = 1 - math.exp(-1 / tau); y = 0.0; out = [0.0] * len(x)
+    for ronde in range(2):
+        for t, v in enumerate(x):
+            y += a * (v - y)
+            if ronde == 1: out[t] = y
+    return out
+
+def bron_temperatuur(wp: Warmtepomp, gb: Gebouw, klim: Klimaatjaar, Q_ideaal: list[float]) -> list[float]:
+    """Brontemperatuur per uur [°C]: de temperatuur waarmee de warmtepomp rekent (intrede verdamper).
+    Lucht: buitentemperatuur. Water/water: afgeleid van de relatieve warmtevraag L = (Q_ideaal + tapvraag)/P_ontwerp
+    (vooraf bekend, onafhankelijk van de dispatch).
+    Bodemlus: T_bron − dT_bron · (½·L_lang + ½·L_kort), L gefilterd met tau 720 h en 6 h (bij aanhoudende vollast
+    L = 1 zakt de brine dT_bron onder de ongestoorde bodemtemperatuur).
+    WKO: warme bron daalt lineair met het aandeel van de jaarvraag dat sinds 1 augustus is onttrokken."""
+    if wp.bron == "lucht": return list(klim.T)
+    L = [(Q_ideaal[t] + tapvraag(gb, t)) / gb.P_ontwerp for t in range(8760)]
+    if wp.bron == "bodemlus":
+        kort = _filter_cyclisch(L, TAU_BODEM_KORT); lang = _filter_cyclisch(L, TAU_BODEM_LANG)
+        w = AANDEEL_BODEM_LANG
+        return [wp.T_bron - wp.dT_bron * (w * lang[t] + (1 - w) * kort[t]) for t in range(8760)]
+    totaal = sum(L); out = [0.0] * 8760; cum = 0.0
+    for k in range(8760):
+        t = (WKO_SEIZOEN_START + k) % 8760
+        cum += L[t]
+        out[t] = wp.T_bron - wp.dT_bron * (cum / totaal if totaal > 0 else 0.0)
+    return out
+
 # ----------------------------------------------------------------------------
 # 5. Simulatie
 # ----------------------------------------------------------------------------
@@ -225,6 +301,7 @@ class Reeksen:
     SoC_buf: list = field(default_factory=list); SoC_bat: list = field(default_factory=list); SoC_boiler: list = field(default_factory=list)
     P_el_wp: list = field(default_factory=list); P_bat: list = field(default_factory=list)   # P_bat > 0 = ontladen
     P_net: list = field(default_factory=list); COP: list = field(default_factory=list)
+    T_bron: list = field(default_factory=list)
 
 @dataclass
 class Resultaat:
@@ -260,10 +337,11 @@ def simuleer(gb: Gebouw, wp: Warmtepomp, buf: Buffer, bat: Batterij, el: Elektra
     E_boiler = gb.E_boiler
     P_lim = el.P_limiet if (el.aandeel_wp > 0 and math.isfinite(el.P_aansluiting)) else float("inf")
     if Q_ideaal is None: Q_ideaal = ideale_vraag(gb, klim)
-    cap_cache = [wp.P_th_nom * cap_factor(T) for T in klim.T]
+    T_bron = bron_temperatuur(wp, gb, klim, Q_ideaal)
+    cap_cache = [wp.P_th_nom * cap_factor_bron(wp, T_bron[t]) for t in range(8760)]
     # grens voor voorspellend laden: wat de WP alléén (thermisch én binnen P_limiet) kan leveren
-    grens = [min(cap_cache[t], P_lim * cop(wp, klim.T[t], stooklijn(wp, gb, klim.T[t]))) if math.isfinite(P_lim)
-             else cap_cache[t] for t in range(8760)]
+    grens = [min(cap_cache[t], P_lim * cop_systeem(wp, T_bron[t], stooklijn(wp, gb, klim.T[t])))
+             if math.isfinite(P_lim) else cap_cache[t] for t in range(8760)]
 
     # begintoestand (vol), 1 week inregelen
     T_ef = klim.T[-168]; T_i = gb.T_set_gebruik
@@ -298,7 +376,9 @@ def simuleer(gb: Gebouw, wp: Warmtepomp, buf: Buffer, bat: Batterij, el: Elektra
         # --- WP-capaciteit en COP's ---
         cap = cap_cache[t]
         T_sup = stooklijn(wp, gb, T_e)
-        cop_cv = cop(wp, T_e, T_sup); cop_tap = cop(wp, T_e, gb.T_tap); cop_buf = cop(wp, T_e, wp.T_buf_max)
+        T_b = T_bron[t]
+        cop_cv = cop_systeem(wp, T_b, T_sup); cop_tap = cop_systeem(wp, T_b, gb.T_tap)
+        cop_buf = cop_systeem(wp, T_b, wp.T_buf_max)
 
         # elektrisch budget van de begrenzer = limiet + wat de batterij dit uur kan ontladen (netzijde)
         bat_dis_max = min(P_bat_max, soc_bat * eta)
@@ -397,7 +477,7 @@ def simuleer(gb: Gebouw, wp: Warmtepomp, buf: Buffer, bat: Batterij, el: Elektra
         kpi["E_net"] += P_net
         for k, v in dict(T_e=T_e, T_ef=T_ef, T_i=T_i, T_set=T_set, Q_req=Q_req, Q_wp_cv=Q_cv, Q_wp_tap=Q_tap, Q_wp_buf=Q_buf_in,
                          Q_buf_uit=Q_buf_uit, Q_bijstook=Q_bij, Q_tekort=tekort, SoC_buf=soc_buf, SoC_bat=soc_bat, SoC_boiler=soc_boiler,
-                         P_el_wp=P_el, P_bat=P_bat, P_net=P_net, COP=cop_cv).items():
+                         P_el_wp=P_el, P_bat=P_bat, P_net=P_net, COP=cop_cv, T_bron=T_b).items():
             getattr(R, k).append(v)
 
     E_el_tot = kpi["E_el_wp"] + kpi["E_el_bijstook"]
@@ -407,6 +487,7 @@ def simuleer(gb: Gebouw, wp: Warmtepomp, buf: Buffer, bat: Batterij, el: Elektra
     kpi["cycli_buffer"] = kpi["E_th_buf_uit"] / E_buf if E_buf > 0 else 0.0
     kpi["cycli_batterij"] = kpi["E_bat_uit"] / E_bat if E_bat > 0 else 0.0
     kpi["E_buf_kWh"] = E_buf; kpi["dT_buf"] = dT_buf; kpi["P_limiet"] = P_lim
+    kpi["T_bron_min"] = min(T_bron); kpi["T_bron_gem"] = sum(T_bron) / 8760
     return Resultaat(R, kpi)
 
 # ----------------------------------------------------------------------------
@@ -415,13 +496,13 @@ def simuleer(gb: Gebouw, wp: Warmtepomp, buf: Buffer, bat: Batterij, el: Elektra
 
 def dimensioneer_wp(gb: Gebouw, wp: Warmtepomp, buf: Buffer, klim: Klimaatjaar, tol_uren: int = 0,
                     Q_ideaal=None) -> float:
-    """Kleinste P_th_nom (A7/W35) zodat zonder elektrische begrenzing het comfort gehaald wordt
+    """Kleinste P_th_nom (A7/W35, bij water/water B0/W35 of W10/W35) zodat zonder elektrische begrenzing het comfort gehaald wordt
     (uren_comfort <= tol en geen tapwatertekort). Bisectie op [0,1 ; 3]·P_ontwerp, 14 iteraties (~0,02 % nauwkeurig)."""
     if Q_ideaal is None: Q_ideaal = ideale_vraag(gb, klim)
     el_vrij = Elektra(P_aansluiting=float("inf"), aandeel_wp=1.0)
     bat0 = Batterij(0.0)
     def ok(P):
-        w = Warmtepomp(P, wp.eta_carnot, wp.stooklijn, wp.T_wp_max, wp.P_bijstook)
+        w = replace(wp, P_th_nom=P)
         r = simuleer(gb, w, buf, bat0, el_vrij, klim, hard=True, Q_ideaal=Q_ideaal).kpi
         return r["uren_comfort"] <= tol_uren and r["uren_tap_tekort"] == 0
     lo, hi = 0.1 * gb.P_ontwerp, 3.0 * gb.P_ontwerp

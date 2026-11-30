@@ -5,6 +5,7 @@
 // zonder begrenzer, want de doorrekening zonder batterij volgt de gekozen modus. Kop, status en tegels blijven gelijk.
 import { fmt } from '../../../core/format';
 import { LARGE_CONNECTION_ID } from '../data/connections';
+import { HEAT_SOURCE_DEFS } from '../data/heatSources';
 import type { Analysis } from '../model/analysis';
 import { connectionText, currentConnectionText, exceedanceKpis, limitedKpis } from '../model/kpis';
 import { MESSAGE_TEXTS, VERDICT_TEXTS } from '../texts';
@@ -210,7 +211,13 @@ function tiles(a: Analysis): [Tile, Tile, Tile] {
     line: failed
       ? t.heatPumpNeeded(NaN)
       : auto
-        ? t.heatPumpLine(a.capacityAtMinus10.withBuffer, multi ? a.nominalKw / b.dwellings : null)
+        ? t.heatPumpLine(
+            HEAT_SOURCE_DEFS[a.input.heatPump.source].ratingLabel,
+            a.capacityCold.withBuffer,
+            a.capacityCold.sourceC,
+            a.input.heatPump.source === 'air',
+            multi ? a.nominalKw / b.dwellings : null,
+          )
         : t.heatPumpNeeded(needed),
     tone: !auto && !(a.nominalKw >= needed - 1e-9) ? 'warn' : 'neutral',
     // niet te dimensioneren: ook geen "zonder maatregelen 300,0 kW" (de terugvalwaarde die de tegel niet toont)

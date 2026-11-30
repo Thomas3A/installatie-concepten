@@ -5,7 +5,8 @@ Interactieve rekenmodellen en visualisaties van installatieconcepten. Er zijn tw
 1. **Klimaatplafond met 6-weg-klep** in een open kantoor: metalen plafondpanelen met koperen meanderactivering,
    aangesloten op één tot drie 6-weg-kleppen in een 4-pijpssysteem (`#/klimaatplafond`).
 2. **Peakshaving warmtepomp met buffer en batterij**: hoeveel buffervat en batterij zijn nodig om met een
-   lucht/water-warmtepomp binnen de elektrische aansluiting te blijven? Uursimulatie met referentiejaren
+   warmtepomp (lucht/water, of water/water op een bodemlus of WKO) binnen de elektrische aansluiting te blijven?
+   Uursimulatie met referentiejaren, met de COP inzichtelijk
    (`#/peakshaving`, zie [Concept 2](#concept-2-peakshaving-warmtepomp-met-buffer-en-batterij)).
 
 **Live:** https://thomas3a.github.io/installatie-concepten/ (na het inschakelen van GitHub Pages, zie "Deploy"),
@@ -88,7 +89,7 @@ tests/                    Vitest (tests/peakshaving/ voor concept 2)
 
 ![Peakshaving op 1440×900: ingeklapte Basis, het Resultaat met oordeel, meterbalk en tegels, en Wat als? ernaast](docs/img/peakshaving.png)
 
-Hoe groot moet een lucht/water-warmtepomp zijn, en past die binnen de bestaande (of een kleinere) elektrische
+Hoe groot moet een warmtepomp zijn, en past die binnen de bestaande (of een kleinere) elektrische
 aansluiting als je een warmtebuffer en/of een batterij toevoegt? De tool simuleert een heel jaar per uur en maakt zichtbaar
 dat een buffervat de **thermische** piek van de warmtepomp afschaaft (kleinere machine), een batterij de **elektrische**
 piek aan de meter (kleinere aansluiting), en dat een buffer uren overbrugt, geen koudegolf van dagen.
@@ -97,9 +98,15 @@ piek aan de meter (kleinere aansluiting), en dat een buffer uren overbrugt, geen
   melding dat de tool beter op een pc of laptop werkt; de pagina eronder blijft gewoon te gebruiken. Vuistregel:
   **Basis = wat er is, Wat als? = wat je kiest.**
 - **Basis:** gebouwfunctie (_één woning_, _meerdere woningen op één warmtepomp_ of _kantoor_), piekvermogen, stooklijn
-  (LT/MT/HT), tapwater, aansluitwaarde (of grootverbruik) en het aandeel voor de warmtepomp. Onder **Meer instellingen**
+  (LT/MT/HT), warmtebron (lucht/water of water/water), tapwater, aansluitwaarde (of grootverbruik) en het aandeel voor
+  de warmtepomp. Onder **Meer instellingen**
   staan klimaatjaar, gebouw, tapwater, warmtepomp en beoordeling. Bij een eerste bezoek staat de Basis open; **Bekijk het
   resultaat** klapt hem in tot een strook met chips (bewaard in de browser, een deellink opent ingeklapt).
+- **Warmtebron:** _lucht/water_ (buitenlucht; bij vorst dalen vermogen en COP, met ontdooien) of _water/water_ uit de
+  bodem: bij woningen een **gesloten bodemlus** (brine, beoordelingspunt B0/W35), bij kantoren een **WKO** (open bron,
+  W10/W35). De brontemperatuur volgt uit de warmtevraag: de brine zakt weg naarmate de lus langer levert, de warme bron
+  van de WKO daalt over het stookseizoen. Bodemsysteem, bodem- of brontemperatuur, afkoeling en bronpomp staan in Meer
+  instellingen › Warmtepomp. De bronpomp telt mee in de piek aan de meter en de SCOP.
 - **Meerdere woningen** is een woongebouw met een collectieve warmtepomp en boilervat op een eigen aansluiting
   (standaard 10 woningen × 5 kW op 3×35 A). Piekvermogen, tapwater, buffer en batterij schalen mee met het aantal
   woningen en de tool toont de waarden per woning. Het rekenmodel rekent met de totalen van het gebouw (zie
@@ -116,7 +123,11 @@ piek aan de meter (kleinere aansluiting), en dat een buffer uren overbrugt, geen
   WP-limiet, Resultaat, buffer en batterij met aansluiting; de knop **Rondleiding** in de kop start hem opnieuw.
 - **Verdieping:** de schakelaar _Zonder begrenzer_ / _Met begrenzer_ voor grafieken en kerngetallen, en de tabbladen
   _Schema_ (live schema van warmtepomp, buffer, boiler, gebouw, meterkast en batterij voor het gekozen uur), _Koude week_
-  (drie gekoppelde grafieken met scrubber en afspelen), _Jaar_ (belastingduurkrommen en maandbalans), _Gevoeligheid_
+  (drie gekoppelde grafieken met scrubber en afspelen), _Jaar_ (belastingduurkrommen en maandbalans), _COP_ (hoe de
+  COP ontstaat: rekenvoorbeeld voor het gekozen uur per gebruik — ruimteverwarming, buffer laden, tapwater — van
+  brontemperatuur via Carnot, rendement, ontdooien en bronpomp naar het elektrisch vermogen; de COP over het jaar; wat
+  een COP die 0,5 hoger is scheelt in de piek en de kWh; en een **bronvergelijking** lucht/water · bodemlus · WKO met
+  WP-vermogen, COP in het piekuur, piek aan de meter, kleinste aansluiting en SCOP), _Gevoeligheid_
   (WP-vermogen en meterpiek tegen buffervolume, met de aansluitlijnen) en _Uitleg_.
 - **Klimaatjaren:** reconstructie van de NEN 5060:2018-referentiejaren (T5, T1, energiejaar) uit open KNMI-uurdata van
   De Bilt, plus de werkelijke jaren 1991–2025 als stresstest. Herkomst en methode: [`docs/klimaat/README.md`](docs/klimaat/README.md).
@@ -124,8 +135,8 @@ piek aan de meter (kleinere aansluiting), en dat een buffer uren overbrugt, geen
 - **Rekenmodel:** de Python-referentie `tools/peakshaving_ref/peakshaving_ref.py` is normatief; de TypeScript-port in
   `src/concepts/peakshaving/model/` reproduceert de referentiewaarden (`tests/peakshaving/fixtures/referentiewaarden.json`)
   binnen de toleranties van spec §9. De simulaties draaien in een Web Worker; één jaarsimulatie duurt enkele milliseconden.
-- Tien **Voorbeelden** in een keuzelijst bovenaan (de acht scenario's van de specificatie plus twee met meerdere
-  woningen); je eigen invoer blijft bewaard tot je hem terugzet. Verder een deelbare link (`#/peakshaving?c=…`, met
+- Twaalf **Voorbeelden** in een keuzelijst bovenaan (de acht scenario's van de specificatie, twee met meerdere
+  woningen en twee met een water/water-warmtepomp: woning op een bodemlus, kantoor op een WKO); je eigen invoer blijft bewaard tot je hem terugzet. Verder een deelbare link (`#/peakshaving?c=…`, met
   versienummer) en een printweergave (A4 staand, twee pagina's: oordeel, kerngetallen, robuustheid, koude week en
   gevoeligheid).
 

@@ -1118,7 +1118,7 @@ for (const { name, qIdealMax } of ANALYZE_CASES)
       expectAllFinite(a.counterpart.kpis, 'counterpart');
       expectAllFinite(a.noBattery, 'noBattery');
       expectAllFinite(a.withoutMeasures.kpis, 'withoutMeasures');
-      expectAllFinite(a.capacityAtMinus10, 'capacityAtMinus10');
+      expectAllFinite(a.capacityCold, 'capacityCold');
       for (const r of a.robustness) expectAllFinite(r, `robustness ${r.climateId}`);
       for (const [key, s] of Object.entries(a.main.series)) {
         for (let t = 0; t < s.length; t++) {
@@ -1134,7 +1134,7 @@ for (const { name, qIdealMax } of ANALYZE_CASES)
       expect(a.sizing.withoutBuffer).toBe(a.sizing.withBuffer);
       expect(a.sizing.doubleBuffer).toBeNull();
       expect(a.withoutMeasures.nominalKw).toBe(a.sizing.withoutBuffer);
-      expect(a.capacityAtMinus10.withBuffer).toBeCloseTo(0.7 * a.nominalKw, 9);
+      expect(a.capacityCold.withBuffer).toBeCloseTo(0.7 * a.nominalKw, 9);
     });
 
     it('hoofdsimulatie in modus overschrijding, tegenhanger begrenst zonder overschrijding', () => {

@@ -2,8 +2,8 @@
 // De kaarten tonen de gekozen modus en, waar relevant, de tegenhanger in de andere modus (spec §5.8).
 import { fmt } from '../../../core/format';
 import { COUNTERPART_PREFIX, KPI_TITLES, UNIT_HOURS_PER_YEAR } from '../texts';
+import { HEAT_SOURCE_DEFS } from '../data/heatSources';
 import type { Analysis } from './analysis';
-import { capacityFactor } from './heatPump';
 import type { Building, SimulationKpis } from './types';
 
 export type KpiStatus = 'ok' | 'warn' | 'err' | 'neutral';
@@ -113,7 +113,7 @@ export function buildKpiCards(a: Analysis): KpiCard[] {
       : rb.capacityKwh === 0
         ? 'Batterij voor 0 uur: niet nodig'
         : `Batterij voor 0 uur: ${fmt(rb.capacityKwh, 1)} kWh`;
-  const cf10 = capacityFactor(-10);
+  const pumpKwh = a.cop.year.pumpKwh;
 
   return [
     {
@@ -140,7 +140,7 @@ export function buildKpiCards(a: Analysis): KpiCard[] {
           text: `Zonder buffer ${kw(without)}`,
           strike: a.input.buffer.volumeM3 > 0 && Number.isFinite(without) && without > withBuf,
         },
-        { text: `Bij −10 °C geleverd ${kw(a.capacityAtMinus10.withBuffer)} (A7/W35 × ${fmt(cf10, 2)})` },
+        { text: coldCapacityText(a) },
       ],
     },
     {
@@ -229,13 +229,31 @@ export function buildKpiCards(a: Analysis): KpiCard[] {
       unit: 'SCOP',
       status: 'neutral',
       lines: [
-        { text: `${fmt(k.eElectricKwh + k.eBackupKwh, 0)} kWh elektriciteit/jaar` },
+        {
+          text:
+            `${fmt(k.eElectricKwh + k.eBackupKwh, 0)} kWh elektriciteit/jaar` +
+            (pumpKwh > 0.5 ? ` (bronpomp ${fmt(pumpKwh, 0)})` : ''),
+        },
         {
           text: `Batterijverlies ${fmt(a.main.batteryLossKwh, 0)} kWh/jaar · ${fmt(k.batteryCycles, 0)} cycli`,
         },
       ],
     },
   ];
+}
+
+/**
+ * Vermogen op het koudste moment: "Bij −10 °C geleverd 7,4 kW (A7/W35 × 0,70)" (lucht/water) of
+ * "Bij brontemperatuur 1,4 °C geleverd 7,1 kW (B0/W35 × 1,04)" (water/water).
+ */
+export function coldCapacityText(a: Pick<Analysis, 'capacityCold' | 'input'>): string {
+  const c = a.capacityCold;
+  const def = HEAT_SOURCE_DEFS[a.input.heatPump.source];
+  const when =
+    a.input.heatPump.source === 'air'
+      ? `Bij ${fmt(c.sourceC, 0)} °C`
+      : `Bij brontemperatuur ${fmt(c.sourceC, 1)} °C`;
+  return `${when} geleverd ${kw(c.withBuffer)} (${def.ratingLabel} × ${fmt(c.factor, 2)})`;
 }
 
 /** Stuk tekst van de advies-banner; `strong` = vet. */
@@ -264,7 +282,7 @@ export function buildAdvice(a: Analysis): AdvicePart[] {
     text: Number.isFinite(pth) ? `${fmt(pth, 1)} kW` : 'meer dan 3 × het piekvermogen',
     strong: true,
   });
-  parts.push({ text: ' (A7/W35) nodig' });
+  parts.push({ text: ` (${HEAT_SOURCE_DEFS[a.input.heatPump.source].ratingLabel}) nodig` });
   if (a.input.heatPump.sizingMode === 'manual') parts.push({ text: ` (gekozen: ${fmt(a.nominalKw, 1)} kW)` });
   const budget = Number.isFinite(a.pLimitKw) ? `${fmt(a.pLimitKw, 2)} kW` : 'onbegrensd';
   const conn = `${currentConnectionText(a)}, ${fmt(100 * a.input.grid.heatPumpShare, 0)} %`;

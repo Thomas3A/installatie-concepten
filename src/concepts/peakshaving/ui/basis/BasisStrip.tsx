@@ -58,6 +58,16 @@ export function stripChips(input: PeakshavingInput): StripChip[] {
       target: 'emitter',
     },
   ];
+  // warmtebron alleen als het water/water is (lucht/water is de standaard en blijft zo rustig)
+  const src = input.heatPump.source;
+  if (src !== 'air') {
+    chips.push({
+      key: 'source',
+      label: BASIS_TEXTS.sourceLabel,
+      value: BASIS_TEXTS.chipSource(src),
+      target: 'source',
+    });
+  }
   if (office) {
     chips.push(
       {

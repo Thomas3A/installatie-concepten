@@ -1,7 +1,8 @@
-// Scenario's: de acht van spec §10 plus twee met meerdere woningen op één warmtepomp (buiten de spec, zie
-// docs/AANNAMES.md). Basis is steeds de standaardinvoer van de gekozen gebouwfunctie, plus de genoemde wijzigingen.
+// Scenario's: de acht van spec §10, twee met meerdere woningen op één warmtepomp (buiten de spec, zie
+// docs/AANNAMES.md) en twee met een water/water-warmtepomp (spec §5.2a: woning op een gesloten bodemlus, kantoor op
+// een WKO). Basis is steeds de standaardinvoer van de gekozen gebouwfunctie, plus de genoemde wijzigingen.
 import { defaultInput, multiDwellingInput } from './data/defaults';
-import { normalizeInput } from './model/input';
+import { normalizeInput, withSource } from './model/input';
 import type { BuildingKind, PeakshavingInput } from './model/types';
 
 export interface Scenario {
@@ -87,6 +88,15 @@ export const SCENARIOS: Scenario[] = [
     }),
   },
   {
+    id: 'woning-bodemlus',
+    title: "Woning jaren '70 — water/water-warmtepomp op een gesloten bodemlus",
+    shortTitle: "Woning jaren '70 · bodemlus (water/water)",
+    group: 'single',
+    description:
+      'Dezelfde woning met een bodemwarmtepomp: de brine blijft ook in de koude week boven 0 °C, dus een kleinere machine (B0/W35), een hogere COP in de piekuren en zonder buffer binnen 1×35 A.',
+    build: () => withSource(defaultInput('residential'), 'closedLoop'),
+  },
+  {
     id: 'woningen-basis',
     title: '10 woningen op één warmtepomp — 50 kW, 3×35 A, zonder maatregelen',
     shortTitle: '10 woningen · zonder maatregelen',
@@ -147,6 +157,15 @@ export const SCENARIOS: Scenario[] = [
       i.climateYear = 'T1';
       i.buffer.volumeM3 = 20;
     }),
+  },
+  {
+    id: 'kantoor-wko',
+    title: 'Kantoor 100 kW — water/water-warmtepomp op een WKO, zonder maatregelen',
+    shortTitle: 'Kantoor 100 kW · WKO (water/water)',
+    group: 'office',
+    description:
+      'Hetzelfde kantoor op een WKO: de warme bron blijft rond 10–14 °C, de COP in de koudste uren is ruim 4 en de piek aan de meter past zonder buffer of batterij binnen 3×80 A.',
+    build: () => withSource(defaultInput('office'), 'openLoop'),
   },
 ];
 

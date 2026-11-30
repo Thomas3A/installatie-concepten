@@ -11,6 +11,7 @@ import {
 import type {
   Building,
   ClimateYear,
+  HeatSource,
   OperatingMode,
   SimulationSetup,
 } from '../../src/concepts/peakshaving/model/types';
@@ -74,7 +75,18 @@ interface PyCase {
   jaar: string;
   hard: boolean;
   gebouw: PyGebouw;
-  wp: { P_th_nom: number; eta_carnot: number; stooklijn: string; T_wp_max: number; P_bijstook: number };
+  wp: {
+    P_th_nom: number;
+    eta_carnot: number;
+    stooklijn: string;
+    T_wp_max: number;
+    P_bijstook: number;
+    /** warmtebron (spec §5.2a); ontbreekt in oudere fixtures = 'lucht' */
+    bron?: string;
+    T_bron?: number;
+    dT_bron?: number;
+    f_bronpomp?: number;
+  };
   buffer: { V_m3: number; strategie: string };
   batterij: { E_kWh: number; P_kW: number | null };
   elektra: { P_aansluiting: number; aandeel_wp: number };
@@ -113,6 +125,13 @@ export function buildingFromPython(g: PyGebouw): Building {
   };
 }
 
+/** Python-bron → TypeScript-bron. */
+export function sourceFromPython(bron: string | undefined): HeatSource {
+  if (bron === 'bodemlus') return 'closedLoop';
+  if (bron === 'wko') return 'openLoop';
+  return 'air';
+}
+
 export function caseSetup(c: PyCase): { setup: SimulationSetup; climate: ClimateYear; mode: OperatingMode } {
   const share = c.elektra.aandeel_wp;
   const pConn = c.elektra.P_aansluiting;
@@ -120,6 +139,10 @@ export function caseSetup(c: PyCase): { setup: SimulationSetup; climate: Climate
     setup: {
       building: buildingFromPython(c.gebouw),
       heatPump: {
+        source: sourceFromPython(c.wp.bron),
+        sourceTempC: c.wp.T_bron ?? 0,
+        sourceDropK: c.wp.dT_bron ?? 0,
+        sourcePumpFraction: c.wp.f_bronpomp ?? 0,
         emitterPreset: c.wp.stooklijn as 'LT' | 'MT' | 'HT',
         maxSupplyC: c.wp.T_wp_max,
         carnotEfficiency: c.wp.eta_carnot,

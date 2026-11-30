@@ -103,12 +103,13 @@ function collapse(): void {
 }
 
 describe('Basis: velden per gebouwfunctie (§3.1)', () => {
-  it('woning 6, meerdere woningen 7, kantoor 8 velden; grootverbruik voegt het gecontracteerd vermogen toe', () => {
+  it('woning 7, meerdere woningen 8, kantoor 9 velden (met de warmtebron); grootverbruik voegt het gecontracteerd vermogen toe', () => {
     renderBasis();
     expect(basisLabels()).toEqual([
       'Gebouwfunctie',
       'Piekvermogen verwarming',
       'Stooklijn (afgifte)',
+      'Warmtebron',
       'Warm tapwater',
       'Aansluitwaarde',
       'Aandeel voor warmtepomp',
@@ -120,6 +121,7 @@ describe('Basis: velden per gebouwfunctie (§3.1)', () => {
       'Aantal woningen',
       'Piekvermogen verwarming (totaal)',
       'Stooklijn (afgifte)',
+      'Warmtebron',
       'Warm tapwater',
       'Aansluitwaarde',
       'Aandeel voor warmtepomp',
@@ -130,6 +132,7 @@ describe('Basis: velden per gebouwfunctie (§3.1)', () => {
       'Gebouwfunctie',
       'Piekvermogen verwarming',
       'Stooklijn (afgifte)',
+      'Warmtebron',
       'Gebruik vanaf',
       'Gebruik tot',
       'Nachtverlaging',
@@ -144,6 +147,7 @@ describe('Basis: velden per gebouwfunctie (§3.1)', () => {
       'Gebouwfunctie',
       'Piekvermogen verwarming',
       'Stooklijn (afgifte)',
+      'Warmtebron',
       'Gebruik vanaf',
       'Gebruik tot',
       'Nachtverlaging',
@@ -157,6 +161,7 @@ describe('Basis: velden per gebouwfunctie (§3.1)', () => {
     const common = [
       'Gebouwfunctie',
       'Stooklijn (afgifte)',
+      'Warmtebron',
       'Aansluitwaarde',
       'Aandeel voor warmtepomp',
       'Klimaatjaar',

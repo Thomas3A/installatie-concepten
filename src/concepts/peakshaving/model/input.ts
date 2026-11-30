@@ -7,11 +7,12 @@ import {
   defaultInputOfKind,
 } from '../data/defaults';
 import { EMITTER_PRESETS, MAX_SUPPLY_OPTIONS, type EmitterPreset } from '../data/heatPumpCurves';
+import { HEAT_SOURCE_DEFS, HEAT_SOURCES, type HeatSource } from '../data/heatSources';
 import { clamp } from '../../../core/interp';
 import { BATTERY_C_RATE_MAX, BATTERY_C_RATE_MIN } from './battery';
 import { DEFAULT_CLIMATE_YEAR, isValidClimateYearId } from './climate';
 import { deriveRanges, type Ranges } from './ranges';
-import type { Building, BuildingKind, BuildingUse, PeakshavingInput } from './types';
+import type { Building, BuildingKind, BuildingUse, HeatPump, PeakshavingInput } from './types';
 
 /** Geldige bereiken van de invoer (spec §3.1–§3.4). */
 export const LIMITS = {
@@ -88,10 +89,17 @@ export function normalizeInput(raw: unknown): PeakshavingInput {
   const rbat = obj(r.battery);
   const rdhw = obj(rb.dhw);
 
-  const heatPump = {
+  // bron en bronparameters: ontbrekend = standaard van die bron; bij lucht altijd 0 (niet gebruikt)
+  const source = pick(rh.source, HEAT_SOURCES, d.heatPump.source);
+  const sd = HEAT_SOURCE_DEFS[source];
+  const heatPump: HeatPump = {
+    source,
+    sourceTempC: num(rh.sourceTempC, sd.sourceTempC, sd.sourceTempRange),
+    sourceDropK: num(rh.sourceDropK, sd.sourceDropK, sd.sourceDropRange),
+    sourcePumpFraction: num(rh.sourcePumpFraction, sd.sourcePumpFraction, sd.sourcePumpRange),
     emitterPreset: pick(rh.emitterPreset, PRESETS, d.heatPump.emitterPreset),
     maxSupplyC: snapMaxSupply(rh.maxSupplyC, d.heatPump.maxSupplyC),
-    carnotEfficiency: num(rh.carnotEfficiency, d.heatPump.carnotEfficiency, LIMITS.carnotEfficiency),
+    carnotEfficiency: num(rh.carnotEfficiency, sd.carnotEfficiency, LIMITS.carnotEfficiency),
     backupHeaterKw: num(rh.backupHeaterKw, d.heatPump.backupHeaterKw, LIMITS.backupHeaterKw),
     sizingMode: pick(rh.sizingMode, ['auto', 'manual'] as const, d.heatPump.sizingMode),
     nominalKw: 0,
@@ -194,6 +202,31 @@ export function buildingKind(b: Pick<Building, 'use' | 'dwellings'>): BuildingKi
 export function switchKind(input: PeakshavingInput, kind: BuildingKind): PeakshavingInput {
   if (buildingKind(input.building) === kind) return input;
   return normalizeInput({ ...defaultInputOfKind(kind), climateYear: input.climateYear });
+}
+
+/** Gebruikelijke bodembron per gebouwfunctie: kantoor een WKO (open bron), woningen een gesloten bodemlus. */
+export function groundSourceFor(kind: BuildingKind): Exclude<HeatSource, 'air'> {
+  return kind === 'office' ? 'openLoop' : 'closedLoop';
+}
+
+/**
+ * Andere warmtebron: Carnot-rendement en bronparameters naar de standaard van die bron (spec §5.2a); de rest blijft.
+ * Een handmatig WP-vermogen blijft staan, maar geldt dan bij het beoordelingspunt van de nieuwe bron.
+ */
+export function withSource(input: PeakshavingInput, source: HeatSource): PeakshavingInput {
+  if (input.heatPump.source === source) return input;
+  const sd = HEAT_SOURCE_DEFS[source];
+  return normalizeInput({
+    ...input,
+    heatPump: {
+      ...input.heatPump,
+      source,
+      carnotEfficiency: sd.carnotEfficiency,
+      sourceTempC: sd.sourceTempC,
+      sourceDropK: sd.sourceDropK,
+      sourcePumpFraction: sd.sourcePumpFraction,
+    },
+  });
 }
 
 /** Andere gebouwfunctie: standaardinvoer van die functie, klimaatjaar blijft. */

@@ -6,6 +6,7 @@ export type FieldKey =
   | 'dwellings'
   | 'designLoad'
   | 'emitter'
+  | 'source'
   | 'dhw'
   | 'useHours'
   | 'nightSetback'

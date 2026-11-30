@@ -1,4 +1,4 @@
-// Pagina van concept 2: peakshaving van een lucht/water-warmtepomp met warmtebuffer en batterij.
+// Pagina van concept 2: peakshaving van een warmtepomp (lucht/water of water/water) met warmtebuffer en batterij.
 // Eén pagina in drie stappen (UX-plan §2.1): Basis bovenaan over de volle breedte, daaronder Resultaat en Wat als?
 // naast elkaar (de werkbank), daaronder Verdieping. DOM-volgorde = tabvolgorde = printvolgorde.
 import { useEffect, useRef } from 'react';
@@ -9,6 +9,7 @@ import { connectionLabel, gridLimitKw } from '../model/grid';
 import { buildingText } from '../model/kpis';
 import { startEngine, useStore } from '../store';
 import { EMITTER_PRESETS } from '../data/heatPumpCurves';
+import { HEAT_SOURCE_DEFS } from '../data/heatSources';
 import { PAGE_TITLE } from '../texts';
 import { BasisSection } from './basis/BasisSection';
 import { DepthSection } from './depth/DepthSection';
@@ -39,7 +40,8 @@ function PrintSummary() {
         {buildingText(b)} · piekvermogen {fmt(b.designLoadKw, 1)} kW{perDwelling(b.designLoadKw, 1, 'kW')} ·
         klimaatjaar {a?.climateName ?? input.climateYear} · aansluiting {connectionLabel(input.grid)} (
         {fmt(input.grid.heatPumpShare * 100, 0)} % voor de WP, limiet {fmt(gridLimitKw(input.grid), 2)} kW) ·
-        stooklijn {EMITTER_PRESETS[input.heatPump.emitterPreset].label} · max. aanvoer{' '}
+        warmtebron {HEAT_SOURCE_DEFS[input.heatPump.source].machine} · stooklijn{' '}
+        {EMITTER_PRESETS[input.heatPump.emitterPreset].label} · max. aanvoer{' '}
         {fmt(input.heatPump.maxSupplyC, 0)} °C · WP{' '}
         {input.heatPump.sizingMode === 'auto' ? 'automatisch' : 'handmatig'}{' '}
         {a ? `${fmt(a.nominalKw, 1)} kW` : ''} · buffer {fmt(input.buffer.volumeM3, 2)} m³ (

@@ -38,7 +38,8 @@ const REFERENCE_GREY = '#9ca3af';
 const LEAD = {
   electric:
     'Alle uren van het jaar, van hoog naar laag; boven een lijn is die aansluiting te klein (uren in de legenda).',
-  thermal: 'Warmtevraag per uur, van hoog naar laag, met wat de warmtepomp bij −10 °C levert.',
+  thermal: (when: string): string =>
+    `Warmtevraag per uur, van hoog naar laag, met wat de warmtepomp ${when} levert.`,
   monthly: 'Warmte per bron en elektriciteit per maand; de lijn is de SCOP.',
 } as const;
 /** Bediening met de muis (de tool is voor een pc of laptop). */
@@ -354,9 +355,18 @@ function electricChart(a: Analysis, pal: Palette) {
   return { data, series, extras, lines, yMax };
 }
 
+/** "bij −10 °C" (lucht/water) of "bij bron 1,4 °C" (water/water, laagste brontemperatuur van het jaar). */
+export function coldWhenText(a: Pick<Analysis, 'capacityCold' | 'input'>): string {
+  return a.input.heatPump.source === 'air'
+    ? `bij ${fmt(a.capacityCold.sourceC, 0)} °C`
+    : `bij bron ${fmt(a.capacityCold.sourceC, 1)} °C`;
+}
+
 function thermalChart(a: Analysis, pal: Palette) {
   const q = a.durationCurves.qIdeal;
-  const { withBuffer, withoutBuffer } = a.capacityAtMinus10;
+  const { withBuffer, withoutBuffer } = a.capacityCold;
+  // lucht/water: bij −10 °C; water/water: bij de laagste brontemperatuur van het jaar
+  const when = coldWhenText(a);
   const auto = a.input.heatPump.sizingMode === 'auto';
   const volume = a.input.buffer.volumeM3;
   const lines: HLine[] = [];
@@ -367,12 +377,12 @@ function thermalChart(a: Analysis, pal: Palette) {
     const kw = `${kwShort(value)} kW`;
     const textColor = color === REFERENCE_GREY ? pal.text2 : undefined;
     lines.push({ value, color, dash, width: 1.8, text: `${short}: ${kw}`, textColor });
-    extras.push({ label: `${legend} bij −10 °C: ${kw}`, color, dash, kind: 'line' });
+    extras.push({ label: `${legend} ${when}: ${kw}`, color, dash, kind: 'line' });
   };
-  // het korte label noemt "bij −10 °C" waar het de WP noemt: anders lijkt "WP: 7,39 kW" het nominale vermogen
-  // (de tegel Warmtepomp toont 10,6 kW A7/W35)
+  // het korte label noemt "bij −10 °C" (of de brontemperatuur) waar het de WP noemt: anders lijkt "WP: 7,39 kW" het
+  // nominale vermogen (de tegel Warmtepomp toont 10,6 kW A7/W35)
   if (auto && volume <= 0) {
-    add(withoutBuffer, 'Benodigde WP (geen buffer)', 'WP bij −10 °C', REFERENCE_GREY, [3, 3]);
+    add(withoutBuffer, 'Benodigde WP (geen buffer)', `WP ${when}`, REFERENCE_GREY, [3, 3]);
   } else {
     add(withoutBuffer, 'Benodigde WP zonder buffer', 'zonder buffer', REFERENCE_GREY, [3, 3]);
     if (auto) {
@@ -381,7 +391,7 @@ function thermalChart(a: Analysis, pal: Palette) {
       add(
         withBuffer,
         `Gekozen WP (${fmt(a.nominalKw, 1)} kW nominaal)`,
-        'gekozen WP bij −10 °C',
+        `gekozen WP ${when}`,
         pal.cold,
         [7, 4],
       );
@@ -540,7 +550,7 @@ function YearChartsView({ a }: { a: Analysis }) {
 
         <div className={`${ui.chartBox} ${css.wrapLegend}`}>
           <h3>Jaarbelastingduurkromme thermisch</h3>
-          <p className={`${ui.hint} ${css.lead}`}>{LEAD.thermal}</p>
+          <p className={`${ui.hint} ${css.lead}`}>{LEAD.thermal(coldWhenText(a))}</p>
           <UPlotChart
             data={therm.data}
             series={therm.series}

@@ -13,7 +13,7 @@ import {
   MONTH_START_HOUR,
 } from './climate';
 import { connectionLabel, connectionPowerKw, gridLimitKw } from './grid';
-import { capacityFactor } from './heatPump';
+import { coldCapacity, compareSources, copYear, type CopYear, type SourceComparisonRow } from './copInsight';
 import { normalizeInput, rangesOf } from './input';
 import { buildMessages, type Message } from './messages';
 import type { Ranges } from './ranges';
@@ -77,7 +77,10 @@ export interface Analysis {
   connectionKw: number;
   connectionLabel: string;
   pLimitKw: number;
-  /** gebruikt WP-vermogen A7/W35 [kW] (automatisch = P_th,min met de ingestelde buffer) */
+  /**
+   * gebruikt WP-vermogen bij het beoordelingspunt van de bron (A7/W35, B0/W35 of W10/W35) [kW]
+   * (automatisch = P_th,min met de ingestelde buffer)
+   */
   nominalKw: number;
   sizing: { withBuffer: number; withoutBuffer: number; doubleBuffer: number | null };
   /** hoofdsimulatie in de gekozen modus; batterijverlies gecorrigeerd voor het verschil in lading begin/eind */
@@ -101,8 +104,13 @@ export interface Analysis {
     pElectricWithoutBuffer: Float64Array;
     qIdeal: Float64Array;
   };
-  /** WP-vermogen bij −10 °C: het gebruikte vermogen en P_th,min zonder buffer (NaN als niet te bepalen) [kW] */
-  capacityAtMinus10: { withBuffer: number; withoutBuffer: number };
+  /**
+   * WP-vermogen op het koudste moment: lucht/water bij −10 °C, water/water bij de laagste brontemperatuur van het jaar.
+   * Het gebruikte vermogen en P_th,min zonder buffer (NaN als niet te bepalen) [kW], met die brontemperatuur en factor.
+   */
+  capacityCold: { withBuffer: number; withoutBuffer: number; sourceC: number; factor: number };
+  /** COP-inzicht (spec §7.5): jaarcijfers per gebruik en de bronvergelijking */
+  cop: { year: CopYear; comparison: SourceComparisonRow[] };
   monthly: MonthBalance[];
   robustness: RobustnessRow[];
   messages: Message[];
@@ -363,7 +371,8 @@ export function analyze(raw: PeakshavingInput, climate: ClimateYear, options: An
     boostKw: b.boostFraction * b.designLoadKw,
   });
 
-  const cf10 = capacityFactor(-10);
+  const cold = coldCapacity(hp, prepared);
+  const comparison = compareSources(input, climate, pLimitKw, prepared);
   const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   return {
     input,
@@ -408,10 +417,13 @@ export function analyze(raw: PeakshavingInput, climate: ClimateYear, options: An
       pElectricWithoutBuffer: sortedDesc(bareRun.series!.pElectric),
       qIdeal: sortedDesc(prepared.qIdeal),
     },
-    capacityAtMinus10: {
-      withBuffer: nominalKw * cf10,
-      withoutBuffer: sizingWithout * cf10,
+    capacityCold: {
+      withBuffer: nominalKw * cold.factor,
+      withoutBuffer: sizingWithout * cold.factor,
+      sourceC: cold.sourceC,
+      factor: cold.factor,
     },
+    cop: { year: copYear(hpUsed, prepared, main.series!, b.dhw.tankTempC), comparison },
     monthly: monthlyBalance(main.series!),
     robustness,
     messages,

@@ -1,0 +1,81 @@
+/* Tabblad COP: rekenvoorbeeld, jaargrafiek en bronvergelijking onder elkaar. */
+.cop {
+  display: grid;
+  /* minmax(0, 1fr): brede tabellen en de grafiek scrollen binnen hun eigen kader in plaats van het tabblad op te rekken */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.block {
+  min-width: 0;
+}
+.block h3 {
+  font-size: 0.95rem;
+  margin: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 4px;
+}
+.lead {
+  margin: 0 0 8px;
+}
+.formula {
+  overflow-x: auto;
+  margin: 4px 0 8px;
+}
+.table td {
+  vertical-align: top;
+}
+.strongRow th,
+.strongRow td {
+  font-weight: 700;
+}
+.effect {
+  margin: 10px 0 0;
+  max-width: 860px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 8px 16px;
+  margin: 10px 0 0;
+}
+.facts dt {
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+.facts dd {
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.sub {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+.currentRow th,
+.currentRow td {
+  background: var(--accent-soft);
+}
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

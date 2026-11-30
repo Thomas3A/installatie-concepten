@@ -9,6 +9,7 @@ import {
 } from '../../model/battery';
 import type { Battery, BufferStrategy, HeatPump, SizingMode, ThermalBuffer } from '../../model/types';
 import { useStore } from '../../store';
+import { HEAT_SOURCE_DEFS } from '../../data/heatSources';
 import { HELP, REFINE_TEXTS, UI_LABELS, WHATIF_TEXTS } from '../../texts';
 import { refineChanged } from '../../view/settingsDiff';
 import { RangeField } from '../inputs/controls';
@@ -62,7 +63,7 @@ export function Refine() {
           />
           {hp.sizingMode === 'manual' && (
             <RangeField
-              label={REFINE_TEXTS.nominal}
+              label={REFINE_TEXTS.nominal(HEAT_SOURCE_DEFS[hp.source].ratingLabel)}
               value={hp.nominalKw}
               min={ranges.heatPumpMinKw}
               max={ranges.heatPumpMaxKw}

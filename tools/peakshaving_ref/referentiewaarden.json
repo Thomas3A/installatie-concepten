@@ -28,7 +28,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 0.0,
@@ -78,6 +82,8 @@
     "E_buf_kWh": 0.0,
     "dT_buf": 23.0,
     "P_limiet": 3.22,
+    "T_bron_min": -14.0,
+    "T_bron_gem": 10.49,
     "koudste_week_start": 314,
     "P_th_min": 10.562
    }
@@ -110,7 +116,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 1.0,
@@ -160,6 +170,8 @@
     "E_buf_kWh": 24.074,
     "dT_buf": 23.0,
     "P_limiet": 3.22,
+    "T_bron_min": -14.0,
+    "T_bron_gem": 10.49,
     "koudste_week_start": 314,
     "P_th_min": 8.717
    }
@@ -192,7 +204,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 1.0,
@@ -242,6 +258,8 @@
     "E_buf_kWh": 24.074,
     "dT_buf": 23.0,
     "P_limiet": 3.22,
+    "T_bron_min": -14.0,
+    "T_bron_gem": 10.49,
     "koudste_week_start": 314
    }
   },
@@ -273,7 +291,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 1.0,
@@ -323,6 +345,8 @@
     "E_buf_kWh": 24.074,
     "dT_buf": 23.0,
     "P_limiet": 3.22,
+    "T_bron_min": -14.0,
+    "T_bron_gem": 10.49,
     "koudste_week_start": 314
    }
   },
@@ -354,7 +378,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 1.0,
@@ -404,6 +432,8 @@
     "E_buf_kWh": 24.074,
     "dT_buf": 23.0,
     "P_limiet": 3.22,
+    "T_bron_min": -14.0,
+    "T_bron_gem": 10.49,
     "koudste_week_start": 314
    }
   },
@@ -435,7 +465,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 2.0,
@@ -485,6 +519,8 @@
     "E_buf_kWh": 48.148,
     "dT_buf": 23.0,
     "P_limiet": 3.22,
+    "T_bron_min": -14.0,
+    "T_bron_gem": 10.49,
     "koudste_week_start": 314,
     "P_th_min": 8.742
    }
@@ -517,7 +553,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 0.0,
@@ -567,6 +607,8 @@
     "E_buf_kWh": 0.0,
     "dT_buf": 23.0,
     "P_limiet": 3.22,
+    "T_bron_min": -15.8,
+    "T_bron_gem": 10.361,
     "koudste_week_start": 4,
     "P_th_min": 12.93
    }
@@ -599,7 +641,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 0.0,
@@ -649,6 +695,8 @@
     "E_buf_kWh": 0.0,
     "dT_buf": 23.0,
     "P_limiet": 3.22,
+    "T_bron_min": -8.8,
+    "T_bron_gem": 10.717,
     "koudste_week_start": 289,
     "P_th_min": 8.143
    }
@@ -681,7 +729,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 0.0,
@@ -731,6 +783,8 @@
     "E_buf_kWh": 0.0,
     "dT_buf": 23.0,
     "P_limiet": 27.713,
+    "T_bron_min": -14.0,
+    "T_bron_gem": 10.49,
     "koudste_week_start": 314,
     "P_th_min": 172.399
    }
@@ -763,7 +817,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 10.0,
@@ -813,6 +871,8 @@
     "E_buf_kWh": 240.741,
     "dT_buf": 23.0,
     "P_limiet": 27.713,
+    "T_bron_min": -14.0,
+    "T_bron_gem": 10.49,
     "koudste_week_start": 314,
     "P_th_min": 125.812
    }
@@ -845,7 +905,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 10.0,
@@ -895,6 +959,8 @@
     "E_buf_kWh": 240.741,
     "dT_buf": 23.0,
     "P_limiet": 27.713,
+    "T_bron_min": -14.0,
+    "T_bron_gem": 10.49,
     "koudste_week_start": 314
    }
   },
@@ -926,7 +992,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 10.0,
@@ -976,6 +1046,8 @@
     "E_buf_kWh": 240.741,
     "dT_buf": 23.0,
     "P_limiet": 27.713,
+    "T_bron_min": -14.0,
+    "T_bron_gem": 10.49,
     "koudste_week_start": 314
    }
   },
@@ -1007,7 +1079,11 @@
     "eta_carnot": 0.45,
     "stooklijn": "MT",
     "T_wp_max": 60.0,
-    "P_bijstook": 0.0
+    "P_bijstook": 0.0,
+    "bron": "lucht",
+    "T_bron": 0.0,
+    "dT_bron": 0.0,
+    "f_bronpomp": 0.0
    },
    "buffer": {
     "V_m3": 0.0,
@@ -1057,8 +1133,712 @@
     "E_buf_kWh": 0.0,
     "dT_buf": 23.0,
     "P_limiet": 27.713,
+    "T_bron_min": -15.8,
+    "T_bron_gem": 10.361,
     "koudste_week_start": 4,
     "P_th_min": 205.746
+   }
+  },
+  {
+   "naam": "W9 woning 8kW, bodemlus, WP 8kW, geen buffer/batterij",
+   "jaar": "T5",
+   "hard": false,
+   "gebouw": {
+    "functie": "woning",
+    "P_ontwerp": 8.0,
+    "T_e_ontwerp": -10.0,
+    "T_i_ontwerp": 20.0,
+    "T_set_gebruik": 20.0,
+    "T_set_nacht": 20.0,
+    "stookgrens": 15.0,
+    "tau_gebouw_h": 40.0,
+    "tau_gevel_h": 2.0,
+    "f_boost": 0.3,
+    "opstook_h": 0,
+    "gebruik_start": 7,
+    "gebruik_eind": 18,
+    "tapwater_aan": true,
+    "E_tap_dag": 10.0,
+    "V_boiler_l": 200.0,
+    "T_tap": 55.0
+   },
+   "wp": {
+    "P_th_nom": 8.0,
+    "eta_carnot": 0.5,
+    "stooklijn": "MT",
+    "T_wp_max": 60.0,
+    "P_bijstook": 0.0,
+    "bron": "bodemlus",
+    "T_bron": 10.0,
+    "dT_bron": 12.0,
+    "f_bronpomp": 0.02
+   },
+   "buffer": {
+    "V_m3": 0.0,
+    "f_strat": 0.9,
+    "k_verlies": 1.5,
+    "T_omgeving": 15.0,
+    "strategie": "voorspellend",
+    "horizon_h": 24
+   },
+   "batterij": {
+    "E_kWh": 0.0,
+    "P_kW": null,
+    "DoD": 0.9,
+    "eta_rt": 0.9
+   },
+   "elektra": {
+    "P_aansluiting": 8.05,
+    "aandeel_wp": 0.4
+   },
+   "kpi": {
+    "uren_overschrijding": 0,
+    "max_overschrijding": 0.0,
+    "kWh_overschrijding": 0.0,
+    "uren_comfort": 0,
+    "min_T_i": 19.687,
+    "kWh_tekort": 112.701,
+    "uren_tap_tekort": 0,
+    "kWh_tap_tekort": 0.0,
+    "P_el_wp_max": 2.662,
+    "P_net_max": 2.662,
+    "Q_wp_max": 9.208,
+    "E_el_wp": 4243.18,
+    "E_el_bijstook": 0.0,
+    "E_th_cv": 13576.823,
+    "E_th_tap": 3650.0,
+    "E_th_buf_in": 0.0,
+    "E_th_buf_uit": 0.0,
+    "E_buf_verlies": 0.0,
+    "E_bat_in": 0.0,
+    "E_bat_uit": 0.0,
+    "E_net": 4243.18,
+    "SCOP": 4.06,
+    "Q_ideaal_max": 7.524,
+    "E_th_vraag": 13579.733,
+    "cycli_buffer": 0.0,
+    "cycli_batterij": 0.0,
+    "E_buf_kWh": 0.0,
+    "dT_buf": 23.0,
+    "P_limiet": 3.22,
+    "T_bron_min": 1.424,
+    "T_bron_gem": 7.05,
+    "koudste_week_start": 314,
+    "P_th_min": 6.895
+   }
+  },
+  {
+   "naam": "W10 woning 8kW, bodemlus, WP 6kW, buffer 0,5 m3 + batterij 5 kWh",
+   "jaar": "T5",
+   "hard": false,
+   "gebouw": {
+    "functie": "woning",
+    "P_ontwerp": 8.0,
+    "T_e_ontwerp": -10.0,
+    "T_i_ontwerp": 20.0,
+    "T_set_gebruik": 20.0,
+    "T_set_nacht": 20.0,
+    "stookgrens": 15.0,
+    "tau_gebouw_h": 40.0,
+    "tau_gevel_h": 2.0,
+    "f_boost": 0.3,
+    "opstook_h": 0,
+    "gebruik_start": 7,
+    "gebruik_eind": 18,
+    "tapwater_aan": true,
+    "E_tap_dag": 10.0,
+    "V_boiler_l": 200.0,
+    "T_tap": 55.0
+   },
+   "wp": {
+    "P_th_nom": 6.0,
+    "eta_carnot": 0.5,
+    "stooklijn": "MT",
+    "T_wp_max": 60.0,
+    "P_bijstook": 0.0,
+    "bron": "bodemlus",
+    "T_bron": 10.0,
+    "dT_bron": 12.0,
+    "f_bronpomp": 0.02
+   },
+   "buffer": {
+    "V_m3": 0.5,
+    "f_strat": 0.9,
+    "k_verlies": 1.5,
+    "T_omgeving": 15.0,
+    "strategie": "voorspellend",
+    "horizon_h": 24
+   },
+   "batterij": {
+    "E_kWh": 5.0,
+    "P_kW": null,
+    "DoD": 0.9,
+    "eta_rt": 0.9
+   },
+   "elektra": {
+    "P_aansluiting": 8.05,
+    "aandeel_wp": 0.4
+   },
+   "kpi": {
+    "uren_overschrijding": 0,
+    "max_overschrijding": 0.0,
+    "kWh_overschrijding": 0.0,
+    "uren_comfort": 5,
+    "min_T_i": 19.288,
+    "kWh_tekort": 24.973,
+    "uren_tap_tekort": 0,
+    "kWh_tap_tekort": 0.0,
+    "P_el_wp_max": 2.28,
+    "P_net_max": 2.28,
+    "Q_wp_max": 7.41,
+    "E_el_wp": 4350.352,
+    "E_el_bijstook": 0.0,
+    "E_th_cv": 13578.481,
+    "E_th_tap": 3650.0,
+    "E_th_buf_in": 710.839,
+    "E_th_buf_uit": 540.772,
+    "E_buf_verlies": 169.735,
+    "E_bat_in": 0.0,
+    "E_bat_uit": 0.0,
+    "E_net": 4350.352,
+    "SCOP": 3.96,
+    "Q_ideaal_max": 7.524,
+    "E_th_vraag": 13579.733,
+    "cycli_buffer": 44.926,
+    "cycli_batterij": 0.0,
+    "E_buf_kWh": 12.037,
+    "dT_buf": 23.0,
+    "P_limiet": 3.22,
+    "T_bron_min": 1.424,
+    "T_bron_gem": 7.05,
+    "koudste_week_start": 314,
+    "P_th_min": 6.143
+   }
+  },
+  {
+   "naam": "W11 woning 8kW, bodemlus, WP 6kW, geen buffer (T1)",
+   "jaar": "T1",
+   "hard": false,
+   "gebouw": {
+    "functie": "woning",
+    "P_ontwerp": 8.0,
+    "T_e_ontwerp": -10.0,
+    "T_i_ontwerp": 20.0,
+    "T_set_gebruik": 20.0,
+    "T_set_nacht": 20.0,
+    "stookgrens": 15.0,
+    "tau_gebouw_h": 40.0,
+    "tau_gevel_h": 2.0,
+    "f_boost": 0.3,
+    "opstook_h": 0,
+    "gebruik_start": 7,
+    "gebruik_eind": 18,
+    "tapwater_aan": true,
+    "E_tap_dag": 10.0,
+    "V_boiler_l": 200.0,
+    "T_tap": 55.0
+   },
+   "wp": {
+    "P_th_nom": 6.0,
+    "eta_carnot": 0.5,
+    "stooklijn": "MT",
+    "T_wp_max": 60.0,
+    "P_bijstook": 0.0,
+    "bron": "bodemlus",
+    "T_bron": 10.0,
+    "dT_bron": 12.0,
+    "f_bronpomp": 0.02
+   },
+   "buffer": {
+    "V_m3": 0.0,
+    "f_strat": 0.9,
+    "k_verlies": 1.5,
+    "T_omgeving": 15.0,
+    "strategie": "voorspellend",
+    "horizon_h": 24
+   },
+   "batterij": {
+    "E_kWh": 0.0,
+    "P_kW": null,
+    "DoD": 0.9,
+    "eta_rt": 0.9
+   },
+   "elektra": {
+    "P_aansluiting": 8.05,
+    "aandeel_wp": 0.4
+   },
+   "kpi": {
+    "uren_overschrijding": 0,
+    "max_overschrijding": 0.0,
+    "kWh_overschrijding": 0.0,
+    "uren_comfort": 131,
+    "min_T_i": 16.12,
+    "kWh_tekort": 1163.309,
+    "uren_tap_tekort": 0,
+    "kWh_tap_tekort": 0.0,
+    "P_el_wp_max": 2.069,
+    "P_net_max": 2.069,
+    "Q_wp_max": 7.187,
+    "E_el_wp": 4476.713,
+    "E_el_bijstook": 0.0,
+    "E_th_cv": 14292.032,
+    "E_th_tap": 3650.0,
+    "E_th_buf_in": 0.0,
+    "E_th_buf_uit": 0.0,
+    "E_buf_verlies": 0.0,
+    "E_bat_in": 0.0,
+    "E_bat_uit": 0.0,
+    "E_net": 4476.713,
+    "SCOP": 4.008,
+    "Q_ideaal_max": 8.152,
+    "E_th_vraag": 14378.214,
+    "cycli_buffer": 0.0,
+    "cycli_batterij": 0.0,
+    "E_buf_kWh": 0.0,
+    "dT_buf": 23.0,
+    "P_limiet": 3.22,
+    "T_bron_min": 0.742,
+    "T_bron_gem": 6.913,
+    "koudste_week_start": 4,
+    "P_th_min": 7.729
+   }
+  },
+  {
+   "naam": "W12 woning 8kW, bodemlus HT, WP 6kW, buffer 0,5 m3 (hard)",
+   "jaar": "T5",
+   "hard": true,
+   "gebouw": {
+    "functie": "woning",
+    "P_ontwerp": 8.0,
+    "T_e_ontwerp": -10.0,
+    "T_i_ontwerp": 20.0,
+    "T_set_gebruik": 20.0,
+    "T_set_nacht": 20.0,
+    "stookgrens": 15.0,
+    "tau_gebouw_h": 40.0,
+    "tau_gevel_h": 2.0,
+    "f_boost": 0.3,
+    "opstook_h": 0,
+    "gebruik_start": 7,
+    "gebruik_eind": 18,
+    "tapwater_aan": true,
+    "E_tap_dag": 10.0,
+    "V_boiler_l": 200.0,
+    "T_tap": 55.0
+   },
+   "wp": {
+    "P_th_nom": 6.0,
+    "eta_carnot": 0.5,
+    "stooklijn": "HT",
+    "T_wp_max": 60.0,
+    "P_bijstook": 0.0,
+    "bron": "bodemlus",
+    "T_bron": 10.0,
+    "dT_bron": 12.0,
+    "f_bronpomp": 0.02
+   },
+   "buffer": {
+    "V_m3": 0.5,
+    "f_strat": 0.9,
+    "k_verlies": 1.5,
+    "T_omgeving": 15.0,
+    "strategie": "voorspellend",
+    "horizon_h": 24
+   },
+   "batterij": {
+    "E_kWh": 0.0,
+    "P_kW": null,
+    "DoD": 0.9,
+    "eta_rt": 0.9
+   },
+   "elektra": {
+    "P_aansluiting": 8.05,
+    "aandeel_wp": 0.4
+   },
+   "kpi": {
+    "uren_overschrijding": 0,
+    "max_overschrijding": 0.0,
+    "kWh_overschrijding": 0.0,
+    "uren_comfort": 10,
+    "min_T_i": 18.912,
+    "kWh_tekort": 42.0,
+    "uren_tap_tekort": 0,
+    "kWh_tap_tekort": 0.0,
+    "P_el_wp_max": 2.207,
+    "P_net_max": 2.207,
+    "Q_wp_max": 7.383,
+    "E_el_wp": 4912.996,
+    "E_el_bijstook": 0.0,
+    "E_th_cv": 13576.923,
+    "E_th_tap": 3650.0,
+    "E_th_buf_in": 752.93,
+    "E_th_buf_uit": 534.088,
+    "E_buf_verlies": 218.093,
+    "E_bat_in": 0.0,
+    "E_bat_uit": 0.0,
+    "E_net": 4912.996,
+    "SCOP": 3.506,
+    "Q_ideaal_max": 7.524,
+    "E_th_vraag": 13579.733,
+    "cycli_buffer": 78.501,
+    "cycli_batterij": 0.0,
+    "E_buf_kWh": 6.804,
+    "dT_buf": 13.0,
+    "P_limiet": 3.22,
+    "T_bron_min": 1.424,
+    "T_bron_gem": 7.05,
+    "koudste_week_start": 314
+   }
+  },
+  {
+   "naam": "K6 kantoor 100kW, WKO, WP 100kW, geen buffer/batterij",
+   "jaar": "T5",
+   "hard": false,
+   "gebouw": {
+    "functie": "kantoor",
+    "P_ontwerp": 100.0,
+    "T_e_ontwerp": -10.0,
+    "T_i_ontwerp": 21,
+    "T_set_gebruik": 21,
+    "T_set_nacht": 19,
+    "stookgrens": 12,
+    "tau_gebouw_h": 20,
+    "tau_gevel_h": 2.0,
+    "f_boost": 0.3,
+    "opstook_h": 4,
+    "gebruik_start": 7,
+    "gebruik_eind": 18,
+    "tapwater_aan": false,
+    "E_tap_dag": 0,
+    "V_boiler_l": 0,
+    "T_tap": 55.0
+   },
+   "wp": {
+    "P_th_nom": 100.0,
+    "eta_carnot": 0.5,
+    "stooklijn": "MT",
+    "T_wp_max": 60.0,
+    "P_bijstook": 0.0,
+    "bron": "wko",
+    "T_bron": 14.0,
+    "dT_bron": 4.0,
+    "f_bronpomp": 0.03
+   },
+   "buffer": {
+    "V_m3": 0.0,
+    "f_strat": 0.9,
+    "k_verlies": 1.5,
+    "T_omgeving": 15.0,
+    "strategie": "voorspellend",
+    "horizon_h": 24
+   },
+   "batterij": {
+    "E_kWh": 0.0,
+    "P_kW": null,
+    "DoD": 0.9,
+    "eta_rt": 0.9
+   },
+   "elektra": {
+    "P_aansluiting": 55.42562584220407,
+    "aandeel_wp": 0.5
+   },
+   "kpi": {
+    "uren_overschrijding": 0,
+    "max_overschrijding": 0.0,
+    "kWh_overschrijding": 0.0,
+    "uren_comfort": 4,
+    "min_T_i": 19.0,
+    "kWh_tekort": 625.951,
+    "uren_tap_tekort": 0,
+    "kWh_tap_tekort": 0.0,
+    "P_el_wp_max": 24.294,
+    "P_net_max": 24.294,
+    "Q_wp_max": 107.504,
+    "E_el_wp": 40271.863,
+    "E_el_bijstook": 0.0,
+    "E_th_cv": 210414.823,
+    "E_th_tap": 0.0,
+    "E_th_buf_in": 0.0,
+    "E_th_buf_uit": 0.0,
+    "E_buf_verlies": 0.0,
+    "E_bat_in": 0.0,
+    "E_bat_uit": 0.0,
+    "E_net": 40271.863,
+    "SCOP": 5.225,
+    "Q_ideaal_max": 133.921,
+    "E_th_vraag": 210504.218,
+    "cycli_buffer": 0.0,
+    "cycli_batterij": 0.0,
+    "E_buf_kWh": 0.0,
+    "dT_buf": 23.0,
+    "P_limiet": 27.713,
+    "T_bron_min": 10.0,
+    "T_bron_gem": 12.016,
+    "koudste_week_start": 314,
+    "P_th_min": 112.679
+   }
+  },
+  {
+   "naam": "K7 kantoor 100kW, WKO, WP 100kW, buffer 10 m3",
+   "jaar": "T5",
+   "hard": false,
+   "gebouw": {
+    "functie": "kantoor",
+    "P_ontwerp": 100.0,
+    "T_e_ontwerp": -10.0,
+    "T_i_ontwerp": 21,
+    "T_set_gebruik": 21,
+    "T_set_nacht": 19,
+    "stookgrens": 12,
+    "tau_gebouw_h": 20,
+    "tau_gevel_h": 2.0,
+    "f_boost": 0.3,
+    "opstook_h": 4,
+    "gebruik_start": 7,
+    "gebruik_eind": 18,
+    "tapwater_aan": false,
+    "E_tap_dag": 0,
+    "V_boiler_l": 0,
+    "T_tap": 55.0
+   },
+   "wp": {
+    "P_th_nom": 100.0,
+    "eta_carnot": 0.5,
+    "stooklijn": "MT",
+    "T_wp_max": 60.0,
+    "P_bijstook": 0.0,
+    "bron": "wko",
+    "T_bron": 14.0,
+    "dT_bron": 4.0,
+    "f_bronpomp": 0.03
+   },
+   "buffer": {
+    "V_m3": 10.0,
+    "f_strat": 0.9,
+    "k_verlies": 1.5,
+    "T_omgeving": 15.0,
+    "strategie": "voorspellend",
+    "horizon_h": 24
+   },
+   "batterij": {
+    "E_kWh": 0.0,
+    "P_kW": null,
+    "DoD": 0.9,
+    "eta_rt": 0.9
+   },
+   "elektra": {
+    "P_aansluiting": 55.42562584220407,
+    "aandeel_wp": 0.5
+   },
+   "kpi": {
+    "uren_overschrijding": 0,
+    "max_overschrijding": 0.0,
+    "kWh_overschrijding": 0.0,
+    "uren_comfort": 0,
+    "min_T_i": 19.0,
+    "kWh_tekort": 0.0,
+    "uren_tap_tekort": 0,
+    "kWh_tap_tekort": 0.0,
+    "P_el_wp_max": 27.713,
+    "P_net_max": 27.713,
+    "Q_wp_max": 107.568,
+    "E_el_wp": 40602.268,
+    "E_el_bijstook": 0.0,
+    "E_th_cv": 210504.218,
+    "E_th_tap": 0.0,
+    "E_th_buf_in": 1526.523,
+    "E_th_buf_uit": 664.689,
+    "E_buf_verlies": 898.404,
+    "E_bat_in": 0.0,
+    "E_bat_uit": 0.0,
+    "E_net": 40602.268,
+    "SCOP": 5.185,
+    "Q_ideaal_max": 133.921,
+    "E_th_vraag": 210504.218,
+    "cycli_buffer": 2.761,
+    "cycli_batterij": 0.0,
+    "E_buf_kWh": 240.741,
+    "dT_buf": 23.0,
+    "P_limiet": 27.713,
+    "T_bron_min": 10.0,
+    "T_bron_gem": 12.016,
+    "koudste_week_start": 314,
+    "P_th_min": 81.243
+   }
+  },
+  {
+   "naam": "K8 kantoor 100kW, WKO, WP 90kW, buffer 10 m3 + batterij 50 kWh (hard)",
+   "jaar": "T5",
+   "hard": true,
+   "gebouw": {
+    "functie": "kantoor",
+    "P_ontwerp": 100.0,
+    "T_e_ontwerp": -10.0,
+    "T_i_ontwerp": 21,
+    "T_set_gebruik": 21,
+    "T_set_nacht": 19,
+    "stookgrens": 12,
+    "tau_gebouw_h": 20,
+    "tau_gevel_h": 2.0,
+    "f_boost": 0.3,
+    "opstook_h": 4,
+    "gebruik_start": 7,
+    "gebruik_eind": 18,
+    "tapwater_aan": false,
+    "E_tap_dag": 0,
+    "V_boiler_l": 0,
+    "T_tap": 55.0
+   },
+   "wp": {
+    "P_th_nom": 90.0,
+    "eta_carnot": 0.5,
+    "stooklijn": "MT",
+    "T_wp_max": 60.0,
+    "P_bijstook": 0.0,
+    "bron": "wko",
+    "T_bron": 14.0,
+    "dT_bron": 4.0,
+    "f_bronpomp": 0.03
+   },
+   "buffer": {
+    "V_m3": 10.0,
+    "f_strat": 0.9,
+    "k_verlies": 1.5,
+    "T_omgeving": 15.0,
+    "strategie": "voorspellend",
+    "horizon_h": 24
+   },
+   "batterij": {
+    "E_kWh": 50.0,
+    "P_kW": null,
+    "DoD": 0.9,
+    "eta_rt": 0.9
+   },
+   "elektra": {
+    "P_aansluiting": 55.42562584220407,
+    "aandeel_wp": 0.5
+   },
+   "kpi": {
+    "uren_overschrijding": 0,
+    "max_overschrijding": 0.0,
+    "kWh_overschrijding": 0.0,
+    "uren_comfort": 0,
+    "min_T_i": 19.0,
+    "kWh_tekort": 0.0,
+    "uren_tap_tekort": 0,
+    "kWh_tap_tekort": 0.0,
+    "P_el_wp_max": 24.742,
+    "P_net_max": 24.742,
+    "Q_wp_max": 98.204,
+    "E_el_wp": 40877.33,
+    "E_el_bijstook": 0.0,
+    "E_th_cv": 210504.218,
+    "E_th_tap": 0.0,
+    "E_th_buf_in": 3510.672,
+    "E_th_buf_uit": 2155.1,
+    "E_buf_verlies": 1355.572,
+    "E_bat_in": 0.0,
+    "E_bat_uit": 0.0,
+    "E_net": 40877.33,
+    "SCOP": 5.15,
+    "Q_ideaal_max": 133.921,
+    "E_th_vraag": 210504.218,
+    "cycli_buffer": 8.952,
+    "cycli_batterij": 0.0,
+    "E_buf_kWh": 240.741,
+    "dT_buf": 23.0,
+    "P_limiet": 27.713,
+    "T_bron_min": 10.0,
+    "T_bron_gem": 12.016,
+    "koudste_week_start": 314
+   }
+  },
+  {
+   "naam": "K9 kantoor 100kW, bodemlus, WP 100kW, geen buffer (T1)",
+   "jaar": "T1",
+   "hard": false,
+   "gebouw": {
+    "functie": "kantoor",
+    "P_ontwerp": 100.0,
+    "T_e_ontwerp": -10.0,
+    "T_i_ontwerp": 21,
+    "T_set_gebruik": 21,
+    "T_set_nacht": 19,
+    "stookgrens": 12,
+    "tau_gebouw_h": 20,
+    "tau_gevel_h": 2.0,
+    "f_boost": 0.3,
+    "opstook_h": 4,
+    "gebruik_start": 7,
+    "gebruik_eind": 18,
+    "tapwater_aan": false,
+    "E_tap_dag": 0,
+    "V_boiler_l": 0,
+    "T_tap": 55.0
+   },
+   "wp": {
+    "P_th_nom": 100.0,
+    "eta_carnot": 0.5,
+    "stooklijn": "MT",
+    "T_wp_max": 60.0,
+    "P_bijstook": 0.0,
+    "bron": "bodemlus",
+    "T_bron": 10.0,
+    "dT_bron": 12.0,
+    "f_bronpomp": 0.02
+   },
+   "buffer": {
+    "V_m3": 0.0,
+    "f_strat": 0.9,
+    "k_verlies": 1.5,
+    "T_omgeving": 15.0,
+    "strategie": "voorspellend",
+    "horizon_h": 24
+   },
+   "batterij": {
+    "E_kWh": 0.0,
+    "P_kW": null,
+    "DoD": 0.9,
+    "eta_rt": 0.9
+   },
+   "elektra": {
+    "P_aansluiting": 55.42562584220407,
+    "aandeel_wp": 0.5
+   },
+   "kpi": {
+    "uren_overschrijding": 122,
+    "max_overschrijding": 2.216,
+    "kWh_overschrijding": 138.73,
+    "uren_comfort": 12,
+    "min_T_i": 18.539,
+    "kWh_tekort": 1006.863,
+    "uren_tap_tekort": 0,
+    "kWh_tap_tekort": 0.0,
+    "P_el_wp_max": 29.929,
+    "P_net_max": 29.929,
+    "Q_wp_max": 109.071,
+    "E_el_wp": 50515.757,
+    "E_el_bijstook": 0.0,
+    "E_th_cv": 219917.115,
+    "E_th_tap": 0.0,
+    "E_th_buf_in": 0.0,
+    "E_th_buf_uit": 0.0,
+    "E_buf_verlies": 0.0,
+    "E_bat_in": 0.0,
+    "E_bat_uit": 0.0,
+    "E_net": 50515.757,
+    "SCOP": 4.353,
+    "Q_ideaal_max": 144.743,
+    "E_th_vraag": 220082.322,
+    "cycli_buffer": 0.0,
+    "cycli_batterij": 0.0,
+    "E_buf_kWh": 0.0,
+    "dT_buf": 23.0,
+    "P_limiet": 27.713,
+    "T_bron_min": 0.083,
+    "T_bron_gem": 6.985,
+    "koudste_week_start": 4,
+    "P_th_min": 125.087
    }
   }
  ],

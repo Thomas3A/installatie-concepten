@@ -72,19 +72,21 @@ describe('deelbare link', () => {
 });
 
 describe("scenario's (spec §10, orde van grootte volgens §9.6)", () => {
-  it('tien scenario’s (acht uit de spec, twee met meerdere woningen) met titel en toelichting, geldige invoer', () => {
-    expect(SCENARIOS).toHaveLength(10);
+  it('twaalf scenario’s (acht uit de spec, twee met meerdere woningen, twee water/water) met titel en toelichting, geldige invoer', () => {
+    expect(SCENARIOS).toHaveLength(12);
     expect(SCENARIOS.map((s) => s.id)).toEqual([
       'woning-basis',
       'woning-buffer',
       'woning-buffer-batterij',
       'nieuwbouw',
+      'woning-bodemlus',
       'woningen-basis',
       'woningen-buffer',
       'kantoor-basis',
       'kantoor-buffer',
       'kantoor-buffer-batterij',
       'kantoor-t1',
+      'kantoor-wko',
     ]);
     for (const s of SCENARIOS) {
       expect(s.title.length).toBeGreaterThan(10);

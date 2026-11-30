@@ -13,8 +13,9 @@ import {
   type ConnectionId,
 } from '../../data/connections';
 import { EMITTER_PRESETS, MAX_SUPPLY_OPTIONS, type EmitterPreset } from '../../data/heatPumpCurves';
+import { HEAT_SOURCE_DEFS, isGroundSource, type HeatSource } from '../../data/heatSources';
 import { connectionPowerKw, gridLimitKw } from '../../model/grid';
-import { buildingKind, LIMITS } from '../../model/input';
+import { buildingKind, groundSourceFor, LIMITS, withSource } from '../../model/input';
 import type { Building, BuildingKind, DhwConfig, GridConnection, HeatPump } from '../../model/types';
 import { useStore } from '../../store';
 import { BASIS_TEXTS, HELP, MASS_PRESETS, UI_LABELS } from '../../texts';
@@ -213,6 +214,36 @@ export function EmitterField() {
           label: BASIS_TEXTS.emitterOption(k, EMITTER_PRESETS[k].supplyDesignC),
         }))}
         onChange={(emitterPreset) => patch.heatPump({ emitterPreset })}
+      />
+    </FieldCell>
+  );
+}
+
+/** Keuze in de Basis: lucht/water of water/water (het bodemsysteem staat in Meer instellingen › Warmtepomp). */
+type SourceChoice = 'air' | 'ground';
+
+/**
+ * Warmtebron (spec §5.2a): lucht/water of water/water. Water/water kiest het gebruikelijke bodemsysteem van de
+ * gebouwfunctie (kantoor: WKO, woningen: gesloten bodemlus); het label toont welk.
+ */
+export function SourceField() {
+  const source = useStore((st) => st.input.heatPump.source);
+  const kind = useStore((st) => buildingKind(st.input.building));
+  const update = useStore((st) => st.update);
+  const ground: Exclude<HeatSource, 'air'> = isGroundSource(source)
+    ? (source as Exclude<HeatSource, 'air'>)
+    : groundSourceFor(kind);
+  return (
+    <FieldCell field="source">
+      <SegField<SourceChoice>
+        label={BASIS_TEXTS.sourceLabel}
+        info={HELP.source}
+        value={isGroundSource(source) ? 'ground' : 'air'}
+        options={[
+          { value: 'air', label: BASIS_TEXTS.sourceOption('air') },
+          { value: 'ground', label: BASIS_TEXTS.sourceOption(ground) },
+        ]}
+        onChange={(v) => update((i) => withSource(i, v === 'air' ? 'air' : ground))}
       />
     </FieldCell>
   );
@@ -593,11 +624,76 @@ export function DhwDetailsField() {
   );
 }
 
+/** Water/water: bodemsysteem en bronparameters (spec §5.2a); bij lucht/water niets. */
+function SourceMoreFields() {
+  const hp = useStore((st) => st.input.heatPump);
+  const update = useStore((st) => st.update);
+  const patch = usePatch();
+  if (!isGroundSource(hp.source)) return null;
+  const def = HEAT_SOURCE_DEFS[hp.source];
+  const loop = hp.source === 'closedLoop';
+  return (
+    <>
+      <SelectField<HeatSource>
+        label={BASIS_TEXTS.groundTypeLabel}
+        info={HELP.groundType}
+        value={hp.source}
+        options={(['closedLoop', 'openLoop'] as const).map((v) => ({
+          value: v,
+          label: BASIS_TEXTS.groundTypeOption(v),
+        }))}
+        onChange={(v) => update((i) => withSource(i, v))}
+      />
+      <div className={p.pair}>
+        <RangeField
+          label={loop ? 'Bodemtemperatuur' : 'Warme bron (begin seizoen)'}
+          info={loop ? HELP.loopTemp : HELP.wellTemp}
+          value={hp.sourceTempC}
+          min={def.sourceTempRange[0]}
+          max={def.sourceTempRange[1]}
+          step={0.5}
+          digits={1}
+          unit="°C"
+          noSlider
+          onChange={(sourceTempC) => patch.heatPump({ sourceTempC })}
+        />
+        <RangeField
+          label={loop ? 'Afkoeling bij vollast' : 'Daling over het seizoen'}
+          info={loop ? HELP.loopDrop : HELP.wellDrop}
+          value={hp.sourceDropK}
+          min={def.sourceDropRange[0]}
+          max={def.sourceDropRange[1]}
+          step={0.5}
+          digits={1}
+          unit="K"
+          noSlider
+          onChange={(sourceDropK) => patch.heatPump({ sourceDropK })}
+        />
+      </div>
+      <div className={p.pair}>
+        <RangeField
+          label="Bronpomp"
+          info={HELP.sourcePump}
+          value={hp.sourcePumpFraction * 100}
+          min={def.sourcePumpRange[0] * 100}
+          max={def.sourcePumpRange[1] * 100}
+          step={0.5}
+          digits={1}
+          unit="%"
+          noSlider
+          onChange={(v) => patch.heatPump({ sourcePumpFraction: v / 100 })}
+        />
+      </div>
+    </>
+  );
+}
+
 export function HeatPumpMoreField() {
   const hp = useStore((st) => st.input.heatPump);
   const patch = usePatch();
   return (
     <FieldCell field="heatPumpMore" className={s.stack}>
+      <SourceMoreFields />
       {/* het lange label breekt in een halve kolom af; daarom over de volle breedte */}
       <SelectField<number>
         label="Max. aanvoertemperatuur warmtepomp"

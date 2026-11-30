@@ -112,7 +112,9 @@ vrijwel exact: de grootste afwijking is de afronding van de referentiewaarden op
 2. **Opwarmen** begrensd op opwarmfactor × piekvermogen (orde van de opwarmtoeslag van NEN-EN 12831); geen
    optimum-start-regeling, maar een vaste opstooktijd.
 3. **Warmtepompcapaciteit** alleen afhankelijk van de buitentemperatuur (niet van de aanvoertemperatuur); COP via Carnot
-   met vast rendement en ontdooifactor; geen cycling, geen minimale modulatie, geen deellastbonus.
+   met vast rendement en ontdooifactor; geen cycling, geen minimale modulatie, geen deellastbonus. Bij een
+   water/water-warmtepomp (toegevoegd na v1.0) geldt hetzelfde met de brontemperatuur in plaats van de
+   buitentemperatuur, zonder ontdooien; zie "Warmtebron" hieronder.
 4. **Buffer** als ideale energieopslag met vaste nuttige ΔT (laadtemperatuur − ontwerpretour) en stratificatiefactor 0,9;
    stilstandsverlies met UA ∝ V^(2/3); ontladen hydraulisch onbegrensd.
 5. **Batterij** exclusief voor de WP-groep; gretig laden onder de WP-limiet; geen degradatie, geen stilstandsverlies, geen
@@ -351,6 +353,59 @@ woongebouw (of een rij woningen) met één collectieve warmtepomp, collectief bo
 - **Scenario's:** naast de acht van spec §10 zijn er twee met meerdere woningen: "10 woningen op één warmtepomp — 50 kW,
   3×35 A, zonder maatregelen" en "… met 1 m³ buffer". Ze staan in de lijst direct na de vier woningscenario's (nummers 5
   en 6; de kantoorscenario's worden 7–10).
+
+### Warmtebron: lucht/water of water/water (bodemlus, WKO) — na spec v1.0, zie spec §5.2a
+
+De spec v1.0 had "grondgebonden bron" buiten scope (§14). Toegevoegd als keuze **Warmtebron** in de Basis:
+lucht/water (standaard, ongewijzigd) of water/water. Water/water is bij woningen een **gesloten bodemlus** (brine,
+verticale bodemwisselaar) en bij kantoren een **WKO** (open bron met een warme en een koude put); in Meer instellingen ›
+Warmtepomp kan het bodemsysteem worden omgezet (bijv. een collectieve WKO bij meerdere woningen). De Python-referentie is
+eerst uitgebreid (`bron_temperatuur`, `cap_factor_bron`, `cop_wp`, `cop_systeem`, cases W9–W12 en K6–K9); de bestaande
+13 cases en beide gevoeligheidsreeksen zijn bit-voor-bit ongewijzigd.
+
+- **Brontemperatuur uit de vraag, niet uit de dispatch.** De brontemperatuur volgt uit de relatieve warmtevraag
+  L = (Q_ideaal + tapvraag) / piekvermogen uit pass 1. Daardoor liggen alle COP's en capaciteiten vooraf vast (snel,
+  deterministisch, één-op-één te porten) en hangt de bron niet af van het WP-vermogen of de buffer. Gevolg: bij een te
+  kleine warmtepomp (comfortverlies) of veel bufferverschuiving wijkt de werkelijke onttrekking iets af van de
+  aangenomen; bij een te kleine machine is de bron in het model daardoor iets kouder dan in werkelijkheid (veilige kant).
+- **Gesloten bodemlus:** T_brine = T_bodem − ΔT_vollast · (½·L̄_720h + ½·L̄_6h). Twee eerste-orde filters: 6 h voor het
+  boorgat en de brine, 720 h voor de afkoeling van de bodem rond de lus over het seizoen; cyclisch ingeregeld (twee
+  rondes over het jaar). Standaard T_bodem = 10 °C (Nederland, 10–100 m diepte) en ΔT_vollast = 12 K: bij wekenlang
+  draaien op het ontwerpverlies zakt de brine naar −2 °C; in T5 is het minimum ≈ 1,4 °C, in januari gemiddeld ≈ 4–5 °C
+  (orde van grootte van gemeten waarden in goed gedimensioneerde Nederlandse systemen). ΔT_vollast is de maat voor de
+  grootte van de bodemlus (kleiner = ruimer). Meerjarige uitputting (onbalans) wordt niet gemodelleerd: de bodem is over
+  de jaren in evenwicht verondersteld.
+- **WKO:** de warme bron daalt lineair met het deel van de jaarvraag dat sinds 1 augustus is onttrokken, standaard van
+  14 °C naar 10 °C (aan de intrede van de verdamper, dus na de bronwarmtewisselaar). Op 1 augustus begint een nieuw
+  seizoen (in de zomer is de warme bron met koeling weer geladen; koeling zelf wordt niet doorgerekend). Brondebiet en
+  -vermogen zijn voldoende verondersteld.
+- **Capaciteit water/water:** +2,5 % per K brontemperatuur t.o.v. het beoordelingspunt (B0/W35 bodemlus, W10/W35 WKO),
+  begrensd op 0,70–1,30; geen ontdooien. Het WP-vermogen (invoer, sizing, tegels) geldt bij het beoordelingspunt van de
+  gekozen bron; de tegel Warmtepomp toont daarnaast het vermogen op het koudste moment (lucht: −10 °C; water/water: de
+  laagste brontemperatuur van het jaar).
+- **COP water/water:** Carnot met de brontemperatuur in plaats van de buitentemperatuur, zonder ontdooifactor, met
+  dezelfde minimale lift (8 K) en begrenzing (1,2–7,0). Carnot-rendement standaard **0,50** (lucht/water 0,45): over
+  een platenwisselaar met water of brine is het temperatuurverschil naar het koudemiddel kleiner dan over een
+  luchtbatterij. Controle: B0/W35 → 4,40, W10/W35 → 6,16 (gangbare orde van fabrikantdata).
+- **Bronpomp:** P_pomp = f · Q_bron met Q_bron = Q · (1 − 1/COP_wp); standaard f = 2 % (bodemlus, circulatiepomp brine)
+  en 3 % (WKO, bronpompen en bronwarmtewisselaar). De bronpomp zit in de systeem-COP en telt dus mee in P_el, de piek
+  aan de meter en de SCOP. Bij lucht/water is f = 0 (de ventilator zit in de COP van de fabrikant).
+- **Wisselen van bron** zet het Carnot-rendement en de bronparameters op de standaard van de nieuwe bron; een eigen
+  waarde gaat daarbij verloren (zoals bij de nachtverlaging). Een handmatig WP-vermogen blijft staan, maar geldt dan bij
+  het beoordelingspunt van de nieuwe bron. Een andere gebouwfunctie laadt, zoals altijd, de standaardinvoer (lucht/water).
+- **Meer instellingen-badge:** Carnot-rendement en bronparameters tellen als aangepast t.o.v. de standaard van de
+  gekozen bron; het bodemsysteem telt als aangepast als het afwijkt van het gebruikelijke van de gebouwfunctie (WKO bij
+  kantoor, bodemlus bij woningen). De bron zelf staat in de Basis en telt niet mee.
+- **Deellink:** de bron en de bronparameters gaan mee in de link (zelfde versie 1). Een oude link zonder bron laadt als
+  lucht/water, zoals hij bedoeld was.
+- **Tabblad COP** (Verdieping, tussen Jaar en Gevoeligheid): het rekenvoorbeeld volgt het gekozen uur van Koude week en
+  Schema (standaard het piekuur aan de meter in de koude week), met twee snelkeuzes (piekuur, laagste brontemperatuur).
+  De doorwerking ("met een COP die 0,5 hoger is …") rekent met dezelfde warmte in dat uur; de jaarvariant met dezelfde
+  jaarwarmte. De **bronvergelijking** rekent de invoer met alle drie de bronnen door (automatisch gedimensioneerd,
+  zonder begrenzer, zelfde buffer, batterij en aansluiting; de niet-gekozen bronnen met hun standaardwaarden). Het
+  piekuur in die tabel is het uur met de hoogste piek aan de meter; met een batterij hoeft dat niet het uur van de
+  hoogste WP-piek te zijn. De extra doorrekening kost ca. 30 ms per analyse.
+- **Twee voorbeelden** erbij: "Woning jaren '70 · bodemlus (water/water)" en "Kantoor 100 kW · WKO (water/water)".
 
 ### Schermopbouw (werkbank)
 
