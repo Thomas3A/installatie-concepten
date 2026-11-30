@@ -25,7 +25,7 @@ describe('Meer instellingen: aantal aangepaste velden', () => {
       expect(moreSettingsChanged(base(kind)), kind).toBe(0);
   });
 
-  it('voorbeelden: maatregelen, aansluiting, stooklijn en piekvermogen tellen niet; klimaatjaar en tapwater wel', () => {
+  it('voorbeelden: maatregelen, aansluiting, stooklijn, warmtebron en piekvermogen tellen niet; klimaatjaar en tapwater wel', () => {
     const counts = Object.fromEntries(SCENARIOS.map((s) => [s.id, moreSettingsChanged(s.build())]));
     expect(counts).toEqual({
       'woning-basis': 0,
@@ -33,12 +33,15 @@ describe('Meer instellingen: aantal aangepaste velden', () => {
       'woning-buffer-batterij': 0,
       // tapwater 12 kWh/dag (Meer instellingen › Tapwater)
       nieuwbouw: 1,
+      // water/water met de standaardwaarden van de bron (Carnot 0,50, bronparameters) telt niet
+      'woning-bodemlus': 0,
       'woningen-basis': 0,
       'woningen-buffer': 0,
       'kantoor-basis': 0,
       'kantoor-buffer': 0,
       'kantoor-buffer-batterij': 0,
       'kantoor-t1': 1,
+      'kantoor-wko': 0,
     });
     expect(moreSettingsChanged(withDesignLoad(base('single'), 12))).toBe(0);
   });

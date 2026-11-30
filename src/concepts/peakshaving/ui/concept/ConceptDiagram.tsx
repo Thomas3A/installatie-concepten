@@ -76,7 +76,11 @@ function summaryText(a: Analysis, h: HourState): string {
   if (h.qDhw > FLOW_EPS_KW) modes.push(`boilerbedrijf op ${fmt(h.dhwTempC, 0)} °C`);
   if (h.qBufferIn > FLOW_EPS_KW) modes.push(`buffer laden op ${fmt(h.bufferMaxC, 0)} °C`);
   parts.push(
-    `Buitentemperatuur ${fmt(h.outdoorC, 1)} °C, aanvoertemperatuur volgens de stooklijn ${fmt(h.supplyC, 0)} °C${
+    `Buitentemperatuur ${fmt(h.outdoorC, 1)} °C${
+      h.source === 'air'
+        ? ''
+        : `, brontemperatuur ${fmt(h.sourceC, 1)} °C (${h.source === 'closedLoop' ? 'bodemlus' : 'WKO'})`
+    }, aanvoertemperatuur volgens de stooklijn ${fmt(h.supplyC, 0)} °C${
       modes.length ? `, ${modes.join(' en ')}` : ''
     }, ${h.running ? `COP ${fmt(h.cop, 2)}` : 'warmtepomp staat stil'}.`,
   );

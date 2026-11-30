@@ -1,6 +1,6 @@
 // Verdieping (UX-plan §2.1, §6): kop "Verdieping" met de keuze "Grafieken en kerngetallen" (de bedrijfsmodus; die geldt
 // voor de grafieken en Alle kerngetallen, het oordeel toont altijd beide gevolgen) en daaronder de tabbladen Schema,
-// Koude week, Jaar, Gevoeligheid en Uitleg. Ids, toetsenbord en roving tabindex zoals de tabrij die eerst op de
+// Koude week, Jaar, COP, Gevoeligheid en Uitleg. Ids, toetsenbord en roving tabindex zoals de tabrij die eerst op de
 // pagina stond.
 import type { KeyboardEvent } from 'react';
 import { SegField } from '../../../../ui/fields';
@@ -12,6 +12,7 @@ import { ColdWeekCharts } from '../charts/ColdWeekCharts';
 import { SensitivityChart } from '../charts/SensitivityChart';
 import { YearCharts } from '../charts/YearCharts';
 import { ConceptDiagram } from '../concept/ConceptDiagram';
+import { CopTab } from '../cop/CopTab';
 import { ExplainTab } from '../explain/ExplainTab';
 import { TOUR_ANCHORS, tourAnchor } from '../tour/anchors';
 import css from './Depth.module.css';
@@ -87,6 +88,7 @@ export function DepthSection() {
           {tab === 'concept' && <ConceptDiagram />}
           {tab === 'koude-week' && <ColdWeekCharts />}
           {tab === 'jaar' && <YearCharts />}
+          {tab === 'cop' && <CopTab />}
           {tab === 'gevoeligheid' && <SensitivityChart />}
           {tab === 'uitleg' && <ExplainTab />}
         </div>

@@ -30,6 +30,10 @@ import { expectCloseHours, expectClosePower, FIXTURE, refYear } from './helpers'
 // Warmtepomp(P): MT, T_wp_max 60, eta_carnot 0,45, geen bijstook; Buffer(V): strategie 'voorspellend'
 function heatPump(nominalKw: number): HeatPump {
   return {
+    source: 'air',
+    sourceTempC: 0,
+    sourceDropK: 0,
+    sourcePumpFraction: 0,
     emitterPreset: 'MT',
     maxSupplyC: 60,
     carnotEfficiency: 0.45,

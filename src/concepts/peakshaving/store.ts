@@ -34,7 +34,7 @@ import { isWhatIfField, type FieldKey } from './view/types';
 export type { SensitivityState } from './view/sensitivityFacts';
 export type { FieldKey } from './view/types';
 
-export type TabId = 'koude-week' | 'jaar' | 'gevoeligheid' | 'concept' | 'uitleg';
+export type TabId = 'koude-week' | 'jaar' | 'cop' | 'gevoeligheid' | 'concept' | 'uitleg';
 
 /** Wachttijd na de laatste wijziging voordat er wordt herberekend [ms] (spec §7.4). */
 export const DEBOUNCE_MS = 250;

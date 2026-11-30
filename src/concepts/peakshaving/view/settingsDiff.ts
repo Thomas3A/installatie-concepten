@@ -5,8 +5,9 @@ import {
   DEFAULT_MULTI_TANK_L_PER_DWELLING,
   defaultInputOfKind,
 } from '../data/defaults';
+import { HEAT_SOURCE_DEFS } from '../data/heatSources';
 import { DEFAULT_CLIMATE_YEAR } from '../model/climate';
-import { buildingKind, normalizeInput } from '../model/input';
+import { buildingKind, groundSourceFor, normalizeInput } from '../model/input';
 import type { BuildingKind, PeakshavingInput } from '../model/types';
 
 const near = (a: number, b: number): boolean =>
@@ -26,7 +27,8 @@ export function dhwOnDefaults(kind: BuildingKind): { dailyKwh: number; tankLitre
 /**
  * Aantal aangepaste velden in Meer instellingen: klimaatjaar, gebouw (massa, ontwerptemperaturen, setpoints,
  * stookgrens, gevel, opwarmfactor, bij kantoor de opstooktijd), tapwater (bij kantoor ook het vinkje; de getallen
- * alleen als tapwater aan staat, bij meerdere woningen per woning), warmtepomp en beoordeling. Een waarde die alleen
+ * alleen als tapwater aan staat, bij meerdere woningen per woning), warmtepomp (bij water/water ook het bodemsysteem en
+ * de bronparameters) en beoordeling. Een waarde die alleen
  * door een begrenzing meeschuift (verlaagd setpoint, stookgrens, boilertemperatuur) telt niet dubbel.
  */
 export function moreSettingsChanged(input: PeakshavingInput): number {
@@ -65,11 +67,20 @@ export function moreSettingsChanged(input: PeakshavingInput): number {
   }
 
   // Warmtepomp
+  // (de bron zelf staat in de Basis; het Carnot-rendement en de bronparameters tegen de standaard van die bron, het
+  // bodemsysteem tegen het gebruikelijke van de gebouwfunctie: WKO bij kantoor, bodemlus bij woningen)
   const hp = input.heatPump;
   const dhp = def.heatPump;
+  const sd = HEAT_SOURCE_DEFS[hp.source];
   diff(hp.maxSupplyC, dhp.maxSupplyC);
   diff(hp.backupHeaterKw, dhp.backupHeaterKw);
-  diff(hp.carnotEfficiency, dhp.carnotEfficiency);
+  diff(hp.carnotEfficiency, sd.carnotEfficiency);
+  if (hp.source !== 'air') {
+    count(hp.source !== groundSourceFor(kind));
+    diff(hp.sourceTempC, sd.sourceTempC);
+    diff(hp.sourceDropK, sd.sourceDropK);
+    diff(hp.sourcePumpFraction, sd.sourcePumpFraction);
+  }
 
   // Beoordeling
   diff(input.grid.allowedExceedanceH, def.grid.allowedExceedanceH);

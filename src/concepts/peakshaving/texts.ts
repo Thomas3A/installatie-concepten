@@ -216,6 +216,7 @@ export const TAB_LABELS = {
   concept: 'Schema',
   'koude-week': 'Koude week',
   jaar: 'Jaar',
+  cop: 'COP',
   gevoeligheid: 'Gevoeligheid',
   uitleg: 'Uitleg',
 } as const;
@@ -268,10 +269,23 @@ export const HELP = {
   maxSupply:
     'Maximale aanvoertemperatuur van de warmtepomp; de buffer wordt geladen tot deze temperatuur − 2 K.',
   carnot:
-    'Carnot-rendement η: COP = η · T aanvoer / (T aanvoer − T buiten) × ontdooifactor, met temperaturen in kelvin.',
+    'Carnot-rendement η: COP = η · T aanvoer / (T aanvoer − T bron), met temperaturen in kelvin; bij lucht/water × ontdooifactor. Standaard 0,45 voor lucht/water en 0,50 voor water/water (kleiner temperatuurverschil over de verdamper). Het tabblad COP toont de hele som.',
+  source:
+    'Waar de warmtepomp zijn warmte vandaan haalt. Lucht/water: uit de buitenlucht; bij vorst dalen vermogen en COP. Water/water: uit de bodem, bij woningen meestal via een gesloten bodemlus, bij kantoren via een WKO (open bron). De bron blijft dan ook in de winter rond 0–14 °C: hogere COP, geen ontdooien en geen vermogensverlies bij vorst.',
+  groundType:
+    'Gesloten bodemlus: brine door verticale bodemwisselaars (gebruikelijk bij woningen). WKO: grondwater uit een warme en een koude bron (open systeem, gebruikelijk bij kantoren en grotere gebouwen).',
+  loopTemp: 'Ongestoorde bodemtemperatuur rond de bodemlus (in Nederland ca. 10–12 °C).',
+  loopDrop:
+    'Hoeveel K de brine onder de bodemtemperatuur zakt als de warmtepomp wekenlang op het ontwerpverlies draait. Maat voor de grootte van de bodemlus: kleiner = ruimere lus (meer of diepere boringen).',
+  wellTemp:
+    'Temperatuur van de warme bron aan het begin van het stookseizoen (1 augustus), aan de intrede van de verdamper, dus na de bronwarmtewisselaar.',
+  wellDrop:
+    'Daling van de warme bron over het stookseizoen: de bron koelt af naarmate er meer warmte uit is gehaald. Aan het eind van het seizoen is hij zoveel kouder.',
+  sourcePump:
+    'Elektrisch vermogen van de bronpomp(en) als percentage van de onttrokken bronwarmte. Telt mee in de piek aan de meter en in de SCOP.',
   backup: 'Elektrisch bijstookelement met COP 1. Standaard uit.',
   sizing:
-    'Automatisch: het kleinste vermogen (A7/W35) waarbij zonder elektrische begrenzing het comfort en het tapwater gehaald worden, in het gekozen klimaatjaar. Handmatig: zelf kiezen.',
+    'Automatisch: het kleinste vermogen (A7/W35 bij lucht/water, B0/W35 bij een bodemlus, W10/W35 bij een WKO) waarbij zonder elektrische begrenzing het comfort en het tapwater gehaald worden, in het gekozen klimaatjaar. Handmatig: zelf kiezen.',
   bufferVolume:
     'Watervolume van het buffervat. Nuttig per m³ = ΔT × 1,163 × 0,9, met ΔT = laadtemperatuur − retour. Streepjes: opslag voor 2, 4 en 8 uur piekvermogen.',
   strategy:
@@ -302,7 +316,7 @@ export const EXPLAIN: ExplainSection[] = [
     id: 'wat',
     title: '1. Wat de tool berekent',
     body: [
-      'De tool simuleert uur voor uur een heel jaar (8760 uur, na een inregelweek): de warmtevraag van het gebouw, wat de lucht/water-warmtepomp daarvan direct kan leveren, wat het buffervat aanvult of opslaat, het tapwater in de boiler en wat de batterij aan de meterkant afschaaft.',
+      'De tool simuleert uur voor uur een heel jaar (8760 uur, na een inregelweek): de warmtevraag van het gebouw, wat de warmtepomp daarvan direct kan leveren, wat het buffervat aanvult of opslaat, het tapwater in de boiler en wat de batterij aan de meterkant afschaaft.',
       '**Overschrijding** is een uur waarin het netvermogen van de WP-groep (warmtepomp + bijstook + batterij) boven de WP-limiet $P_{limiet}$ komt. **Comfortverlies** is een uur in gebruikstijd waarin de binnentemperatuur meer dan 0,5 K onder het setpoint ligt. De tool telt dus de uren',
       '$$\\begin{aligned} h_{overschr} &= \\#\\{\\, t : P_{net} > P_{limiet} \\,\\} \\\\ h_{comfort} &= \\#\\{\\, t \\in \\text{gebruik} : T_i < T_{set} - 0{,}5\\,\\mathrm{K} \\,\\} \\end{aligned}$$',
       '*Zonder begrenzer* levert de warmtepomp altijd en telt de tool de uren boven de limiet; *met begrenzer* (de aansluiting begrenst) is de limiet hard, zodat tekorten als comfortverlies zichtbaar worden. Het resultaat toont altijd beide gevolgen: uren boven de limiet zonder begrenzer en uren te koud met begrenzer. De schakelaar boven deze tabbladen geldt voor de grafieken en Alle kerngetallen.',
@@ -321,11 +335,17 @@ export const EXPLAIN: ExplainSection[] = [
   },
   {
     id: 'wp',
-    title: '3. Lucht/water-warmtepomp',
+    title: '3. Warmtepomp, bron en COP',
     body: [
-      'Het vermogen wordt opgegeven bij A7/W35. Bij kou daalt het beschikbare vermogen (inclusief ontdooien): factor 0,55 bij −20 °C, 0,70 bij −10 °C, 0,76 bij −7 °C, 0,86 bij 2 °C, 1,00 bij 7 °C en 1,10–1,15 daarboven.',
-      '$$COP = \\eta \\, \\frac{T_{aanvoer}}{T_{aanvoer} - T_e} \\cdot f_{ontdooi}$$',
-      'met $T$ in kelvin in de teller, een minimale temperatuurlift van 8 K, Carnot-rendement $\\eta$ (standaard 0,45) en een ontdooifactor van 0,9 tussen −5 en 5 °C. De aanvoertemperatuur volgt de stooklijn: de ontwerpaanvoer bij −10 °C, lineair dalend naar de minimale aanvoer bij 15 °C. Bufferladen gebeurt op de maximale aanvoertemperatuur − 2 K en boilerladen op de boilertemperatuur; beide kosten COP.',
+      'De warmtepomp haalt warmte uit een **bron** en brengt die op de aanvoertemperatuur van de stooklijn. Een **lucht/water**-warmtepomp gebruikt de buitenlucht; een **water/water**-warmtepomp de bodem, bij woningen meestal via een gesloten bodemlus (brine), bij kantoren via een WKO (open bron met een warme en een koude put). Het vermogen wordt opgegeven bij het beoordelingspunt van de bron: A7/W35 (lucht), B0/W35 (bodemlus) of W10/W35 (WKO).',
+      '$$COP_{wp} = \\eta \\, \\frac{T_{aanvoer}}{T_{aanvoer} - T_{bron}} \\cdot f_{ontdooi}$$',
+      'met $T$ in kelvin in de teller en een minimale temperatuurlift van 8 K; de uitkomst is begrensd op 1,2–7,0. Het Carnot-rendement $\\eta$ is standaard 0,45 voor lucht/water en 0,50 voor water/water: over een platenwisselaar met water is het temperatuurverschil naar het koudemiddel kleiner dan over een luchtbatterij. De ontdooifactor (0,9 tussen −5 en 5 °C) geldt alleen voor lucht/water. De aanvoertemperatuur volgt de stooklijn op de buitentemperatuur: de ontwerpaanvoer bij −10 °C, lineair dalend naar de minimale aanvoer bij 15 °C. Bufferladen gebeurt op de maximale aanvoertemperatuur − 2 K en boilerladen op de boilertemperatuur; beide kosten COP.',
+      '**Brontemperatuur.** Bij lucht/water is dat de buitentemperatuur. Bij een gesloten bodemlus zakt de brine onder de ongestoorde bodemtemperatuur (standaard 10 °C) naarmate de warmtevraag hoger is en langer duurt: half via het boorgat (uren, $\\tau$ = 6 h) en half via de bodem rond de lus (seizoen, $\\tau$ = 720 h). Bij een WKO daalt de warme bron (standaard van 14 °C) over het stookseizoen met het deel van de jaarvraag dat er al uit is gehaald.',
+      '$$T_{brine} = T_{bodem} - \\Delta T_{vollast} \\cdot \\left(\\tfrac{1}{2}\\,\\overline{L}_{720\\,h} + \\tfrac{1}{2}\\,\\overline{L}_{6\\,h}\\right) \\qquad L = \\frac{Q_{vraag} + Q_{tap}}{P_{ontwerp}}$$',
+      '**Vermogen.** Een lucht/water-warmtepomp levert bij kou minder (inclusief ontdooien): factor 0,55 bij −20 °C, 0,70 bij −10 °C, 0,76 bij −7 °C, 0,86 bij 2 °C, 1,00 bij 7 °C en 1,10–1,15 daarboven. Een water/water-warmtepomp levert 2,5 % meer of minder per K brontemperatuur boven of onder het beoordelingspunt (begrensd op 0,70–1,30); omdat de bron in de winter nauwelijks afkoelt, is er geen vermogensverlies bij vorst.',
+      '**Bronpomp.** Bij water/water kost het rondpompen van brine of grondwater elektriciteit: standaard 2 % (bodemlus) of 3 % (WKO) van de onttrokken bronwarmte $Q_{bron} = Q\\,(1 - 1/COP_{wp})$. Die telt mee in de piek aan de meter en in de SCOP:',
+      '$$COP_{sys} = \\frac{1}{1/COP_{wp} + f_{pomp}\\,(1 - 1/COP_{wp})} \\qquad P_{el} = \\frac{Q}{COP_{sys}}$$',
+      'Zo werkt de COP door in het hele verhaal: een hogere COP in de koudste uren geeft bij dezelfde warmte een lagere elektrische piek, dus een kleinere batterij of aansluiting; een hogere COP over het jaar geeft minder kWh. Het tabblad **COP** rekent dit voor één uur voor en vergelijkt de drie bronnen voor dit gebouw.',
     ],
   },
   {
@@ -384,7 +404,7 @@ export const EXPLAIN: ExplainSection[] = [
     body: [
       'Het gebouw is één thermische knoop: één warmtebalans voor de hele binnentemperatuur, zonder onderscheid tussen ruimtes en zonder zonnewinsten (conservatief).',
       '$$C\\,\\frac{dT_i}{dt} = Q_{geleverd} + G - UA\\,(T_i - T_{e,f})$$',
-      'Het opwarmen gebeurt met een vaste opstooktijd. De warmtepompcapaciteit hangt alleen af van de buitentemperatuur; COP via Carnot met een vast rendement; geen cycling of minimale modulatie.',
+      'Het opwarmen gebeurt met een vaste opstooktijd. De warmtepompcapaciteit hangt alleen af van de brontemperatuur (niet van de aanvoertemperatuur); COP via Carnot met een vast rendement; geen cycling of minimale modulatie. Bij water/water volgt de brontemperatuur uit de warmtevraag van het gebouw (niet uit de dispatch); de bodem is over de jaren in evenwicht verondersteld (geen meerjarige uitputting), de WKO zonder koeling in de zomer en met voldoende brondebiet.',
       'De buffer is een ideale opslag met vaste nuttige ΔT; de batterij is alleen voor de WP-groep, zonder degradatie of tariefsturing. Tapwater volgt een vast dagprofiel; bij meerdere woningen zonder circulatieverlies en zonder extra spreiding door gelijktijdigheid. Aansluitingen rekenen met cos φ = 1 en een volledig benut overig gebruik. De voorspellende laadregel kent het weer van de komende 24 uur.',
       'De uitkomsten zijn indicatief voor conceptkeuze. Productselectie gebeurt altijd met fabrikantdata (capaciteitstabellen, geluid, hydrauliek).',
     ],
@@ -518,6 +538,21 @@ export const BASIS_TEXTS = {
   useHoursLabel: 'Gebruikstijden',
   budgetLegend: 'WP-limiet',
   otherLegend: 'overig gebruik',
+  /** warmtebron (spec §5.2a) */
+  sourceLabel: 'Warmtebron',
+  /** knop van de warmtebron: "Lucht/water", "Water/water (bodemlus)", "Water/water (WKO)" */
+  sourceOption: (source: 'air' | 'closedLoop' | 'openLoop'): string =>
+    source === 'air'
+      ? 'Lucht/water'
+      : source === 'closedLoop'
+        ? 'Water/water (bodemlus)'
+        : 'Water/water (WKO)',
+  /** chip in de ingeklapte strook (alleen bij water/water): "water/water · bodemlus" */
+  chipSource: (source: 'closedLoop' | 'openLoop'): string =>
+    `water/water · ${source === 'closedLoop' ? 'bodemlus' : 'WKO'}`,
+  groundTypeLabel: 'Bodemsysteem',
+  groundTypeOption: (source: 'closedLoop' | 'openLoop'): string =>
+    source === 'closedLoop' ? 'Gesloten bodemlus (woningen)' : 'WKO, open bron (kantoren)',
 } as const;
 
 /** Keuzelijst Voorbeelden in de kop. */
@@ -655,8 +690,18 @@ export const VERDICT_TEXTS = {
     heatPumpManual: 'Warmtepomp (handmatig)',
     /** thermisch vermogen, zoals op de KPI-kaart en in Verfijnen */
     heatPumpUnit: 'kW th',
-    heatPumpLine: (kwAtMinus10: number, kwPerDwelling: number | null): string =>
-      `A7/W35 · ${fmt(kwAtMinus10, 1)} kW bij −10 °C` +
+    /**
+     * "A7/W35 · 7,4 kW bij −10 °C" (lucht/water) of "B0/W35 · 7,1 kW bij bron 1,4 °C" (water/water): het
+     * beoordelingspunt van het getoonde vermogen en wat de warmtepomp op het koudste moment levert.
+     */
+    heatPumpLine: (
+      rating: string,
+      coldKw: number,
+      coldSourceC: number,
+      air: boolean,
+      kwPerDwelling: number | null,
+    ): string =>
+      `${rating} · ${fmt(coldKw, 1)} kW bij ${air ? '' : 'bron '}${fmt(coldSourceC, air ? 0 : 1)} °C` +
       (kwPerDwelling !== null ? ` · ${fmt(kwPerDwelling, 1)} kW/woning` : ''),
     heatPumpNeeded: (kw: number): string =>
       Number.isFinite(kw) ? `benodigd ${fmt(kw, 1)} kW` : 'benodigd: niet te bepalen',
@@ -806,11 +851,124 @@ export const WHATIF_TEXTS = {
   markerHours: (hours: number): string => `${fmt(hours, 0)} h`,
 } as const;
 
+/** Tabblad COP (spec §7.5): rekenvoorbeeld, jaargrafiek, doorwerking en bronvergelijking. */
+type CopSource = 'air' | 'closedLoop' | 'openLoop';
+const kwText = (x: number, d: number): string => `${fmt(x, d)} kW`;
+export const COP_TEXTS = {
+  waiting: 'Het COP-overzicht verschijnt zodra de berekening klaar is…',
+  lead: (machine: string): string =>
+    `De COP is warmte gedeeld door elektriciteit: P_el = Q / COP. Bij een ${machine} hangt hij af van twee temperaturen: de bron (waar de warmte vandaan komt) en de aanvoer (waar hij naartoe moet). Hoe groter het verschil, hoe lager de COP en hoe hoger de piek aan de meter.`,
+  hourTitle: (hourText: string): string => `Rekenvoorbeeld · ${hourText}`,
+  hourButtons: 'Uur van het rekenvoorbeeld',
+  peakHour: 'Piekuur koude week',
+  coldestHour: (air: boolean): string => (air ? 'Koudste stookuur' : 'Laagste brontemperatuur'),
+  hourNote: (source: CopSource, outdoorC: number, sourceC: number): string =>
+    source === 'air'
+      ? `Bron = buitenlucht: ${fmt(outdoorC, 1)} °C. Kies een ander uur in Koude week of Schema; dit tabblad volgt mee.`
+      : source === 'closedLoop'
+        ? `Bron = brine uit de bodemlus: ${fmt(sourceC, 1)} °C (buiten ${fmt(outdoorC, 1)} °C). De brine zakt onder de bodemtemperatuur naarmate de warmtevraag hoger is en langer duurt. Kies een ander uur in Koude week of Schema.`
+        : `Bron = warme bron van de WKO: ${fmt(sourceC, 1)} °C (buiten ${fmt(outdoorC, 1)} °C). De warme bron koelt over het stookseizoen af. Kies een ander uur in Koude week of Schema.`,
+  hourTableLabel: 'Rekenvoorbeeld COP per gebruik',
+  step: 'Stap',
+  useLabel: { space: 'Ruimteverwarming', buffer: 'Buffer laden', dhw: 'Tapwater (boiler)' },
+  rows: {
+    source: 'Brontemperatuur',
+    supply: 'Aanvoertemperatuur',
+    lift: 'Temperatuurlift',
+    carnot: 'Carnot-COP = T aanvoer [K] / lift',
+    eta: 'Carnot-rendement η',
+    defrost: 'Ontdooifactor',
+    copHp: 'COP warmtepomp',
+    pump: 'Bronpomp per kW warmte',
+    copSys: 'COP incl. bronpomp',
+    heat: 'Warmte dit uur',
+    electric: 'Elektrisch = warmte / COP',
+  },
+  clampedMax: '(begrensd op 7,0)',
+  clampedMin: '(begrensd op 1,2)',
+  effect: (heatKw: number, cop: number, elKw: number, backupKw: number, d: number): string =>
+    (heatKw > 1e-6
+      ? `In dit uur levert de warmtepomp ${kwText(heatKw, d)} warmte met een gemiddelde COP van ${fmt(cop, 2)}: dat is ${kwText(elKw, d)} elektrisch`
+      : 'In dit uur levert de warmtepomp geen warmte') +
+    (backupKw > 1e-6 ? `, plus ${kwText(backupKw, d)} bijstook (COP 1).` : '.'),
+  effectGrid: (gridKw: number, limitKw: number, d: number): string =>
+    Number.isFinite(limitKw)
+      ? `Aan de meter (WP-groep) is dat ${kwText(gridKw, d)}, tegen een WP-limiet van ${kwText(limitKw, d)}.`
+      : `Aan de meter is dat ${kwText(gridKw, d)}.`,
+  effectBetter: (elBetterKw: number, elKw: number, d: number): string =>
+    `Met een COP die 0,5 hoger is, was het ${kwText(elBetterKw, d)} (${fmt(elBetterKw - elKw, d)} kW): zo bepaalt de COP in de koudste uren hoeveel batterij of aansluiting nodig is.`,
+  yearTitle: 'De COP over het jaar',
+  yearLead: (source: CopSource): string =>
+    source === 'air'
+      ? 'Daggemiddelden. Bij lucht/water volgt de bron de buitentemperatuur: juist op de koudste dagen, als de vraag het hoogst is, is de COP het laagst.'
+      : source === 'closedLoop'
+        ? 'Daggemiddelden. De brine volgt de buitentemperatuur niet, maar zakt langzaam weg naarmate de bodemlus langer warmte levert; de COP blijft daardoor ook op koude dagen hoog.'
+        : 'Daggemiddelden. De warme bron daalt geleidelijk over het stookseizoen en volgt de buitentemperatuur niet: de COP blijft ook op koude dagen hoog. De sprong op 1 augustus is het begin van een nieuw seizoen: in de zomer is de warme bron weer geladen (met de koeling, die hier niet wordt doorgerekend).',
+  yearX: 'Dag van het jaar',
+  yearAria:
+    'COP over het jaar: daggemiddelde buiten-, bron- en aanvoertemperatuur en de COP van de ruimteverwarming',
+  sourceSeries: (source: CopSource): string =>
+    source === 'closedLoop' ? 'Brine (bodemlus)' : source === 'openLoop' ? 'Warme bron (WKO)' : 'Bron',
+  facts: {
+    source: (air: boolean): string =>
+      air ? 'Buitentemperatuur tijdens levering' : 'Brontemperatuur tijdens levering',
+    sourceValue: (meanC: number, minC: number): string =>
+      `gemiddeld ${fmt(meanC, 1)} °C (gewogen naar de warmte) · laagste ${fmt(minC, 1)} °C`,
+    copByUse: 'COP per gebruik (incl. bronpomp)',
+    copByUseValue: (
+      cop: { space: number; buffer: number; dhw: number },
+      heat: { space: number; buffer: number; dhw: number },
+      scop: number,
+    ): string =>
+      [
+        `ruimteverwarming ${fmt(cop.space, 2)}`,
+        ...(heat.buffer > 0.5 ? [`buffer laden ${fmt(cop.buffer, 2)}`] : []),
+        ...(heat.dhw > 0.5 ? [`tapwater ${fmt(cop.dhw, 2)}`] : []),
+        `SCOP ${fmt(scop, 2)}`,
+      ].join(' · '),
+    electricity: 'Elektriciteit per jaar',
+    electricityValue: (compressorKwh: number, pumpKwh: number, backupKwh: number): string =>
+      [
+        `compressor ${fmt(compressorKwh, 0)} kWh`,
+        ...(pumpKwh > 0.5 ? [`bronpomp ${fmt(pumpKwh, 0)} kWh`] : []),
+        ...(backupKwh > 0.5 ? [`bijstook ${fmt(backupKwh, 0)} kWh`] : []),
+      ].join(' · '),
+  },
+  yearEffect: (scop: number, elKwh: number, elBetterKwh: number): string =>
+    `Over het jaar: SCOP ${fmt(scop, 2)} geeft ${fmt(elKwh, 0)} kWh elektriciteit; met een SCOP die 0,5 hoger is, was dat ${fmt(elBetterKwh, 0)} kWh (${fmt(elBetterKwh - elKwh, 0)} kWh). Buffer laden en tapwater gebeuren op een hogere temperatuur en hebben daardoor een lagere COP dan de ruimteverwarming.`,
+  compareTitle: 'Bronvergelijking',
+  compareLead:
+    'Dezelfde woning of hetzelfde kantoor met elk van de drie bronnen: telkens een automatisch gedimensioneerde warmtepomp, dezelfde buffer, batterij en aansluiting, zonder begrenzer. Water/water rekent met de standaardwaarden van die bron (de gekozen bron met je eigen instellingen). Het piekuur is het uur met de hoogste piek aan de meter.',
+  compareLabel: 'Bronvergelijking',
+  compareCols: {
+    source: 'Bron',
+    nominal: 'WP-vermogen',
+    cold: 'Op het koudste moment',
+    atPeak: 'Bron in piekuur',
+    copPeak: 'COP in piekuur',
+    pEl: 'Piek WP',
+    pGrid: 'Piek aan de meter',
+    hours: 'Uren boven de limiet',
+    smallest: 'Kleinste aansluiting',
+    kwh: 'Elektriciteit [kWh/jaar]',
+    action: 'Kiezen',
+  },
+  sourceName: (source: CopSource): string =>
+    source === 'air' ? 'Lucht/water' : source === 'closedLoop' ? 'Bodemlus (gesloten)' : 'WKO (open bron)',
+  current: 'huidig',
+  notSizable: 'niet te bepalen',
+  outdoorWord: 'buitenlucht',
+  choose: 'Kies',
+  chooseAria: (source: CopSource): string =>
+    `Kies ${source === 'air' ? 'lucht/water' : source === 'closedLoop' ? 'water/water met een gesloten bodemlus' : 'water/water met een WKO'}`,
+} as const;
+
 /** Wat als? › Verfijnen: labels en opties, ongewijzigd uit de oude panelen Warmtepomp & afgifte en Maatregelen. */
 export const REFINE_TEXTS = {
   sizing: 'WP-vermogen',
   sizingOptions: { auto: 'Automatisch', manual: 'Handmatig' },
-  nominal: 'WP-vermogen (A7/W35)',
+  /** "WP-vermogen (A7/W35)": het beoordelingspunt van de bron */
+  nominal: (rating: string): string => `WP-vermogen (${rating})`,
   nominalUnit: 'kW th',
   strategy: 'Laadstrategie buffer',
   strategyOptions: { predictive: 'Voorspellend', always: 'Altijd' },

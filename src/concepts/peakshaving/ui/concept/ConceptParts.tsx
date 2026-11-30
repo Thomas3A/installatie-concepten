@@ -546,9 +546,11 @@ export function HeatPumpUnit({
   const modes: { label: string; tC: number }[] = [];
   if (h.qDhw > FLOW_EPS_KW) modes.push({ label: 'boiler', tC: h.dhwTempC });
   if (h.qBufferIn > FLOW_EPS_KW) modes.push({ label: 'buffer', tC: h.bufferMaxC });
+  const air = h.source === 'air';
   const louvres: ReactNode[] = [];
-  for (let ly = u.y + 112; ly <= u.y + u.h - 10; ly += 8)
-    louvres.push(<line key={ly} x1={u.splitX + 12} y1={ly} x2={right - 12} y2={ly} className={c.faint} />);
+  if (air)
+    for (let ly = u.y + 112; ly <= u.y + u.h - 10; ly += 8)
+      louvres.push(<line key={ly} x1={u.splitX + 12} y1={ly} x2={right - 12} y2={ly} className={c.faint} />);
   return (
     <g>
       <rect x={u.x + 20} y={u.y + u.h} width={20} height={7} className={c.solid2} />
@@ -574,24 +576,32 @@ export function HeatPumpUnit({
         </text>
       ))}
       {louvres}
-      {/* ventilator */}
-      <circle cx={u.fanCx} cy={u.fanCy} r={u.fanR} className={c.line2} />
-      <circle cx={u.fanCx} cy={u.fanCy} r={u.fanR - 14} className={c.faint} />
-      <g transform={`translate(${u.fanCx} ${u.fanCy})`}>
-        <g
-          className={`${c.fan} ${period === null ? c.fanStill : ''}`}
-          style={period === null ? undefined : { animationDuration: `${period}s` }}
-        >
-          <circle r={46} fill="none" stroke="none" />
-          {[0, 120, 240].map((deg) => (
-            <path key={deg} d={blade} transform={`rotate(${deg})`} className={c.fanBlade} />
-          ))}
-          <circle r={7} className={c.solid2} />
-        </g>
-      </g>
+      {air ? (
+        <>
+          {/* ventilator */}
+          <circle cx={u.fanCx} cy={u.fanCy} r={u.fanR} className={c.line2} />
+          <circle cx={u.fanCx} cy={u.fanCy} r={u.fanR - 14} className={c.faint} />
+          <g transform={`translate(${u.fanCx} ${u.fanCy})`}>
+            <g
+              className={`${c.fan} ${period === null ? c.fanStill : ''}`}
+              style={period === null ? undefined : { animationDuration: `${period}s` }}
+            >
+              <circle r={46} fill="none" stroke="none" />
+              {[0, 120, 240].map((deg) => (
+                <path key={deg} d={blade} transform={`rotate(${deg})`} className={c.fanBlade} />
+              ))}
+              <circle r={7} className={c.solid2} />
+            </g>
+          </g>
+        </>
+      ) : (
+        <GroundSource h={h} />
+      )}
       {/* waarden onder de unit */}
       <text x={u.x} y={u.textY0} className={c.title}>
-        Buitenunit lucht/water-WP
+        {air
+          ? 'Buitenunit lucht/water-WP'
+          : `Water/water-WP · ${h.source === 'closedLoop' ? 'bodemlus' : 'WKO'}`}
       </text>
       <text x={u.x} y={u.textY0 + u.lineH}>
         <Sym m="Q" s="WP" />
@@ -604,11 +614,78 @@ export function HeatPumpUnit({
         <tspan className={c.t2}> · COP </tspan>
         <tspan className={c.val}>{h.running ? fmt(h.cop, 2) : '–'}</tspan>
       </text>
-      <text x={u.x} y={u.textY0 + 3 * u.lineH}>
-        <Sym m="T" s="e" />
-        <tspan className={c.val}>{`${fmt(h.outdoorC, 1)} °C`}</tspan>
-        <tspan className={c.t2}> buiten</tspan>
+      {air ? (
+        <text x={u.x} y={u.textY0 + 3 * u.lineH}>
+          <Sym m="T" s="e" />
+          <tspan className={c.val}>{`${fmt(h.outdoorC, 1)} °C`}</tspan>
+          <tspan className={c.t2}> buiten</tspan>
+        </text>
+      ) : (
+        <text x={u.x} y={u.textY0 + 3 * u.lineH}>
+          <Sym m="T" s="bron" />
+          <tspan className={c.val}>{`${fmt(h.sourceC, 1)} °C`}</tspan>
+          <tspan className={c.t2}>{` · buiten ${fmt(h.outdoorC, 1)} °C`}</tspan>
+        </text>
+      )}
+    </g>
+  );
+}
+
+/**
+ * Bron in de bodem (water/water) in het linkerdeel van de unit, waar bij lucht/water de ventilator staat: een
+ * maaiveldlijn met daaronder een gesloten bodemlus (U-lus met brine) of twee WKO-bronnen (warm en koud), en de
+ * brontemperatuur erboven.
+ */
+function GroundSource({ h }: { h: HourState }) {
+  const u = HEAT_PUMP;
+  const x0 = u.x + 10;
+  const x1 = u.splitX - 10;
+  const cx = (x0 + x1) / 2;
+  const gy = u.y + 52;
+  const bottom = u.y + u.h - 10;
+  const hatch: ReactNode[] = [];
+  for (let x = x0 + 4; x < x1; x += 12)
+    hatch.push(<line key={x} x1={x} y1={gy} x2={x - 7} y2={gy + 7} className={c.faint} />);
+  return (
+    <g>
+      <text x={cx} y={u.y + 22} textAnchor="middle" className={c.t2}>
+        bron
       </text>
+      <text x={cx} y={u.y + 42} textAnchor="middle" className={c.b} style={{ fill: 'var(--cold)' }}>
+        {`${fmt(h.sourceC, 1)} °C`}
+      </text>
+      <line x1={x0} y1={gy} x2={x1} y2={gy} className={c.line2} />
+      {hatch}
+      {h.source === 'closedLoop' ? (
+        <path
+          d={`M${cx - 16} ${gy} V${bottom - 14} Q${cx - 16} ${bottom} ${cx} ${bottom} Q${cx + 16} ${bottom} ${cx + 16} ${bottom - 14} V${gy}`}
+          fill="none"
+          style={{ stroke: 'var(--cold)', strokeWidth: 3 }}
+        />
+      ) : (
+        <>
+          <line
+            x1={cx - 24}
+            y1={gy}
+            x2={cx - 24}
+            y2={bottom}
+            style={{ stroke: 'var(--warm)', strokeWidth: 5 }}
+          />
+          <line
+            x1={cx + 24}
+            y1={gy}
+            x2={cx + 24}
+            y2={bottom}
+            style={{ stroke: 'var(--cold)', strokeWidth: 5 }}
+          />
+          <text x={cx - 24} y={bottom + 1} textAnchor="middle" className={c.small} dy={-2} dx={-14}>
+            w
+          </text>
+          <text x={cx + 24} y={bottom + 1} textAnchor="middle" className={c.small} dy={-2} dx={14}>
+            k
+          </text>
+        </>
+      )}
     </g>
   );
 }

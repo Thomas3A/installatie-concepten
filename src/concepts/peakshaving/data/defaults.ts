@@ -80,6 +80,11 @@ export function defaultGrid(use: BuildingUse): GridConnection {
 
 export function defaultHeatPump(use: BuildingUse): HeatPump {
   return {
+    // standaard lucht/water; de bodem (water/water) is een keuze in de Basis (spec §5.2a)
+    source: 'air',
+    sourceTempC: 0,
+    sourceDropK: 0,
+    sourcePumpFraction: 0,
     emitterPreset: 'MT',
     maxSupplyC: 60,
     carnotEfficiency: 0.45,

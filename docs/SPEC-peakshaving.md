@@ -1,6 +1,7 @@
 # SPEC — Concept 2: Peakshaving van een lucht/water-warmtepomp met warmtebuffer en batterij
 
 Versie 1.0 — 16 oktober 2026 — specificatie voor de bouw met Claude Code in de repo `Thomas3A/installatie-concepten`.
+Versie 1.1 — 30 november 2026 — warmtebron: naast lucht/water ook een water/water-warmtepomp op een gesloten bodemlus of een WKO (§5.2a), en het tabblad *COP* (§7.5). De rekenregels van v1.0 voor lucht/water zijn ongewijzigd.
 
 > **Leeswijzer voor Claude Code.** Dit document is de volledige bouwopdracht. §0 geeft de werkafspraken en de fasering, §1–§2 het doel en de gebruikersflow, §3 de invoer, §4 de klimaatdata, §5 het rekenmodel (normatief, samen met de Python-referentie-implementatie in `tools/peakshaving_ref/`), §6–§8 uitvoer, grafieken en conceptvisualisatie, §9 de referentiewaarden voor de tests, §10 de bestandsstructuur, §11 de uitlegteksten, §12 de aannames voor `docs/AANNAMES.md`, §13 de definitie van "klaar". Lees eerst alles, bouw daarna in de fasen van §0.4.
 
@@ -270,6 +271,32 @@ De Python-referentie `tools/peakshaving_ref/peakshaving_ref.py` **is** het model
 
 Controlewaarden (exact): `capFactor(7) = 1,0`, `capFactor(−10) = 0,70`, `capFactor(−8,5) = 0,73`, `capFactor(4,5) = 0,93`, `capFactor(20) = 1,125`, `capFactor(−25) = 0,55`; `f_defrost(−6) = 0,95`, `f_defrost(0) = 0,9`, `f_defrost(10) = 1,0`; `cop(7, 35) = 4,952`, `cop(−7, 35) = 3,302`, `cop(2, 35) = 3,782`, `cop(−10, 45) = 2,603`, `cop(−10, 58) = 2,191`, `cop(15, 30) = 7,0` (geklemd); stooklijn MT bij 2,5 °C = 37,5 °C, LT bij −12 °C = 35,0 °C, HT bij 20 °C = 35,0 °C.
 
+### 5.2a Warmtebron: lucht/water of water/water (v1.1)
+
+Invoer `heatPump.source`: `'air'` (lucht/water, standaard), `'closedLoop'` (water/water op een **gesloten bodemlus**, gebruikelijk bij woningen) of `'openLoop'` (water/water op een **WKO**, open bron, gebruikelijk bij kantoren). In de Basis is de keuze *Lucht/water* · *Water/water (bodemlus | WKO)*; het bodemsysteem volgt de gebouwfunctie (kantoor → WKO, woningen → bodemlus) en is in Meer instellingen › Warmtepomp om te zetten. Python: `Warmtepomp.bron` = `'lucht'` | `'bodemlus'` | `'wko'`.
+
+| Parameter | TS-naam | Lucht | Bodemlus | WKO | Bereik bodemlus / WKO |
+|---|---|---|---|---|---|
+| Beoordelingspunt `P_th,nom` | — | A7/W35 | B0/W35 | W10/W35 | — |
+| Carnot-rendement | `carnotEfficiency` | 0,45 | 0,50 | 0,50 | 0,35–0,55 |
+| Brontemperatuur | `sourceTempC` | — (0) | 10 °C ongestoorde bodem | 14 °C warme bron, begin stookseizoen | 6–14 / 8–20 °C |
+| Afkoeling / daling | `sourceDropK` | — (0) | 12 K bij aanhoudende vollast | 4 K over het stookseizoen | 4–20 / 0–8 K |
+| Bronpomp `f` | `sourcePumpFraction` | 0 | 0,02 | 0,03 | 0–0,10 |
+
+Wisselen van bron zet Carnot-rendement en bronparameters op de standaard van de nieuwe bron (`withSource`).
+
+- **Brontemperatuur** `T_bron(t)` (Python `bron_temperatuur`), vooraf per uur uit pass 1, onafhankelijk van de dispatch:
+  - lucht: `T_bron = T_e`;
+  - water/water: relatieve vraag `L(t) = (Q_ideal(t) + tapvraag(t)) / designLoadKw`;
+  - bodemlus: `T_bron = sourceTempC − sourceDropK · (0,5 · L_720(t) + 0,5 · L_6(t))`, met `L_τ` een eerste-orde filter (`α = 1 − exp(−1/τ)`, `y += α(L − y)`) dat twee keer over het jaar loopt vanaf `y = 0`; de tweede ronde is de uitkomst;
+  - WKO: cumulatief vanaf uurindex 5088 (1 augustus 00:00), cyclisch: `T_bron(t) = sourceTempC − sourceDropK · Σ_{k=5088..t} L(k) / Σ_jaar L`.
+- **Capaciteitsfactor** (`cap_factor_bron`): lucht de tabel van §5.2; water/water `clamp(1 + 0,025 · (T_bron − T_beoordeling), 0,70; 1,30)` met `T_beoordeling` = 0 °C (bodemlus) of 10 °C (WKO). `cap(t) = nominalKw · factor(T_bron(t))`.
+- **COP warmtepomp** (`cop_wp`): lucht `cop(T_e, T_sup)` van §5.2; water/water `clamp(η · (T_sup + 273,15) / max(T_sup − T_bron, 8), 1,2; 7,0)`, zonder ontdooifactor.
+- **Systeem-COP met bronpomp** (`cop_systeem`): `P_pomp = f · Q · (1 − 1/COP_wp)` → `COP_sys = 1 / (1/COP_wp + f · (1 − 1/COP_wp))`; bij `f = 0` is `COP_sys = COP_wp`. Alle COP's in §5.6 (`cop_cv`, `cop_tap`, `cop_buf`, `grens`) zijn systeem-COP's op `T_bron(t)`; de stooklijn blijft op de buitentemperatuur.
+- **KPI's:** `T_bron_min`, `T_bron_gem` (Python); in de analyse daarnaast het vermogen op het koudste moment (lucht −10 °C, water/water bij `min T_bron`), de COP per gebruik (ruimteverwarming, buffer laden, tapwater; gewogen `Σ Q / Σ (Q/COP)`), de elektriciteit van compressor, bronpomp en bijstook, en de bronvergelijking (§7.5).
+
+Controlewaarden: `cap_factor_bron(bodemlus, 4) = 1,100`, `(wko, 14) = 1,100`, `(bodemlus, −20) = 0,700`, `(wko, 25) = 1,300`; `cop_wp(η 0,5; 0; 35) = 4,402`, `(10; 35) = 6,163`, `(2; 45) = 3,699`, `(30; 35) = 7,0` (geklemd); `cop_systeem(bodemlus; 0; 35) = 4,122`, `(wko; 10; 35) = 5,336`. Bij aanhoudende vollast (`L ≡ 1`) zakt de brine naar `10 − 12 = −2 °C`.
+
 ### 5.3 Warmtebuffer
 
 - Nuttige temperatuurslag: `ΔT_buffer = max(T_buf,max − T_ret,design, 0)`.
@@ -438,6 +465,14 @@ Onder de panelen een **scrubber** (range-input over het venster) die het concept
 - Onder de grafiek een kleine tabel met dezelfde punten (uren overschrijding per combinatie), inklapbaar.
 - Resultaten komen progressief uit de Worker; toon een voortgangsbalk.
 
+### 7.5 Tab *COP* (v1.1)
+
+Tussen *Jaar* en *Gevoeligheid*. Maakt zichtbaar hoe de COP ontstaat en hoe hij doorwerkt:
+
+1. **Rekenvoorbeeld** voor het gekozen uur (zelfde uur als scrubber en schema; snelkeuzes *Piekuur koude week* en *Laagste brontemperatuur*/*Koudste stookuur*): de formule met de getallen erin (KaTeX) en een tabel per gebruik (ruimteverwarming op de stooklijn, buffer laden op `maxSupplyC − 2`, tapwater op de boilertemperatuur) met brontemperatuur, aanvoer, lift, Carnot-COP, `η`, ontdooifactor (lucht), COP warmtepomp, bronpomp per kW en systeem-COP (water/water), warmte en `P_el = Q / COP` in dat uur. Daaronder de doorwerking: gemiddelde COP van het uur, `P_el`, `P_net` tegen `P_limiet`, en `P_el` als de COP 0,5 hoger was.
+2. **COP over het jaar**: daggemiddelden van buiten-, bron- en aanvoertemperatuur en de COP ruimteverwarming; jaarcijfers (brontemperatuur tijdens levering, COP per gebruik, SCOP, elektriciteit compressor/bronpomp/bijstook) en de kWh bij een SCOP die 0,5 hoger is.
+3. **Bronvergelijking**: de invoer met elk van de drie bronnen (automatisch gedimensioneerd met de ingestelde buffer, zelfde batterij en aansluiting, modus `'exceedance'`; de niet-gekozen bronnen met hun standaardwaarden): WP-vermogen bij het beoordelingspunt, vermogen op het koudste moment, bron- en buitentemperatuur en gemiddelde COP in het uur van `max P_net`, `max P_el`, `max P_net`, uren overschrijding, kleinste aansluiting, SCOP en kWh/jaar, met per rij een knop *Kies*.
+
 ### 7.4 Interactie en prestaties
 
 - Herberekenen debounced (250 ms) in een **Web Worker** (`model/worker.ts`); de hoofdsimulatie + tegenhanger + sizing + robuustheid (≈ 20 simulaties) binnen 300 ms; het gevoeligheidsraster (≈ 13 × (14 + 4 + ≤ 9) ≈ 350 simulaties) alleen als het tabblad open is, met cache op invoer-hash.
@@ -506,6 +541,23 @@ Alle cases met defaults van §3 tenzij vermeld. Woning: 1×35 A, aandeel 40 % (P
 | K5 WP 100 kW, geen buffer | T1 | zacht | 144,74 | 28,80 | 28,80 | 183 | 1,09 | 155 | 12,28 | 60 137 | 3,61 | 0 | 0 | 205,75 |
 
 (W1–W3: de piek aan de meter is in deze cases laag omdat de WP van 8 kW thermisch te klein is — dat is precies wat de comfortverliesuren laten zien; de sizing-kolom geeft de werkelijk benodigde machine.)
+
+### 9.5a Integratie — water/water (v1.1, zelfde tests en toleranties)
+
+Woning: 1×35 A / 40 %; kantoor: 3×80 A / 50 %; MT, maxSupply 60; bronparameters op de standaard van §5.2a. Daarnaast moeten `min` en gemiddelde van `T_bron` binnen 0,005 K overeenkomen (`heat-source.test.ts`).
+
+| Case | Jaar | Modus | Q_vraag,max | P_el,WP,max | P_net,max | uren overschr. | uren comfort | min T_i | E_el,WP [kWh] | SCOP | T_bron,min | T_bron,gem | P_th,min |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| W9 woning, bodemlus, WP 8 kW | T5 | zacht | 7,52 | 2,66 | 2,66 | 0 | 0 | 19,69 | 4243 | 4,06 | 1,42 | 7,05 | 6,89 |
+| W10 woning, bodemlus, WP 6 kW, 0,5 m³ + 5 kWh | T5 | zacht | 7,52 | 2,28 | 2,28 | 0 | 5 | 19,29 | 4350 | 3,96 | 1,42 | 7,05 | 6,14 |
+| W11 woning, bodemlus, WP 6 kW | T1 | zacht | 8,15 | 2,07 | 2,07 | 0 | 131 | 16,12 | 4477 | 4,01 | 0,74 | 6,91 | 7,73 |
+| W12 woning, bodemlus HT, WP 6 kW, 0,5 m³ | T5 | hard | 7,52 | 2,21 | 2,21 | 0 | 10 | 18,91 | 4913 | 3,51 | 1,42 | 7,05 | — |
+| K6 kantoor, WKO, WP 100 kW | T5 | zacht | 133,92 | 24,29 | 24,29 | 0 | 4 | 19,00 | 40 272 | 5,22 | 10,00 | 12,02 | 112,68 |
+| K7 kantoor, WKO, WP 100 kW, 10 m³ | T5 | zacht | 133,92 | 27,71 | 27,71 | 0 | 0 | 19,00 | 40 602 | 5,18 | 10,00 | 12,02 | 81,24 |
+| K8 kantoor, WKO, WP 90 kW, 10 m³ + 50 kWh | T5 | hard | 133,92 | 24,74 | 24,74 | 0 | 0 | 19,00 | 40 877 | 5,15 | 10,00 | 12,02 | — |
+| K9 kantoor, bodemlus, WP 100 kW | T1 | zacht | 144,74 | 29,93 | 29,93 | 122 | 12 | 18,54 | 50 516 | 4,35 | 0,08 | 6,99 | 125,09 |
+
+Ter vergelijking (T5, geen maatregelen): lucht/water woning 10,56 kW A7/W35, 101 uur boven 1×35 A, SCOP 3,46; bodemlus 6,89 kW B0/W35, 0 uur, SCOP 4,06. Kantoor lucht/water 172,4 kW, 327 uur boven 3×80 A, SCOP 3,69; WKO 112,7 kW W10/W35, 0 uur (piek 27,4 kW tegen 27,7 kW limiet), SCOP 5,22.
 
 ### 9.6 Gevoeligheid (`sweep.test.ts`) — woning 8 kW, T5, WP = `P_th,min(V)`
 
@@ -641,4 +693,4 @@ Secties met korte alinea's en één formule per sectie:
 
 ## 14. Buiten scope (mogelijk later)
 
-Lokale NEN 5060-import (§4.5); PV-opwek en teruglevering; dynamische tarieven en kosten; koeling in de zomer; 15-minutenresolutie en gelijktijdigheid met EV-laden; meerdere warmtepompen/cascade; grondgebonden bron; klimaatscenario's (KNMI'23) en andere stations.
+Lokale NEN 5060-import (§4.5); PV-opwek en teruglevering; dynamische tarieven en kosten; koeling in de zomer; 15-minutenresolutie en gelijktijdigheid met EV-laden; meerdere warmtepompen/cascade; klimaatscenario's (KNMI'23) en andere stations. (De grondgebonden bron uit v1.0 is in v1.1 toegevoegd als water/water op een bodemlus of WKO, §5.2a; koeling met de WKO in de zomer, meerjarige bodembalans en brondebietbegrenzing blijven buiten scope.)

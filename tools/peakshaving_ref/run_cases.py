@@ -55,6 +55,16 @@ case("K3 kantoor 100kW, WP 70kW, buffer 10 m3 + batterij 50 kWh", gbk, Warmtepom
 case("K4 kantoor 100kW, WP 70kW, buffer 10 m3 + batterij 50 kWh (hard)", gbk, Warmtepomp(70.0), Buffer(10.0), Batterij(50.0), elk, kl, hard=True)
 case("K5 kantoor 100kW, WP 100kW, geen buffer (T1)", gbk, Warmtepomp(100.0), Buffer(0.0), Batterij(0.0), elk, jaren["T1"], sizing=True)
 
+# ---- water/water-warmtepomp (spec §5.2a): woning op een gesloten bodemlus, kantoor op een WKO ----
+case("W9 woning 8kW, bodemlus, WP 8kW, geen buffer/batterij", gbw, warmtepomp(8.0, "bodemlus"), Buffer(0.0), Batterij(0.0), elw, kl, sizing=True)
+case("W10 woning 8kW, bodemlus, WP 6kW, buffer 0,5 m3 + batterij 5 kWh", gbw, warmtepomp(6.0, "bodemlus"), Buffer(0.5), Batterij(5.0), elw, kl, sizing=True)
+case("W11 woning 8kW, bodemlus, WP 6kW, geen buffer (T1)", gbw, warmtepomp(6.0, "bodemlus"), Buffer(0.0), Batterij(0.0), elw, jaren["T1"], sizing=True)
+case("W12 woning 8kW, bodemlus HT, WP 6kW, buffer 0,5 m3 (hard)", gbw, warmtepomp(6.0, "bodemlus", stooklijn="HT"), Buffer(0.5), Batterij(0.0), elw, kl, hard=True)
+case("K6 kantoor 100kW, WKO, WP 100kW, geen buffer/batterij", gbk, warmtepomp(100.0, "wko"), Buffer(0.0), Batterij(0.0), elk, kl, sizing=True)
+case("K7 kantoor 100kW, WKO, WP 100kW, buffer 10 m3", gbk, warmtepomp(100.0, "wko"), Buffer(10.0), Batterij(0.0), elk, kl, sizing=True)
+case("K8 kantoor 100kW, WKO, WP 90kW, buffer 10 m3 + batterij 50 kWh (hard)", gbk, warmtepomp(90.0, "wko"), Buffer(10.0), Batterij(50.0), elk, kl, hard=True)
+case("K9 kantoor 100kW, bodemlus, WP 100kW, geen buffer (T1)", gbk, warmtepomp(100.0, "bodemlus"), Buffer(0.0), Batterij(0.0), elk, jaren["T1"], sizing=True)
+
 # ---- gevoeligheid: P_th_min en kleinste aansluiting als functie van buffer (woning, T5) ----
 sweep = []
 Qi = ideale_vraag(gbw, kl)

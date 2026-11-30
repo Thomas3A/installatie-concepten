@@ -1,5 +1,6 @@
 // Geometrie en afgeleide uurwaarden van het conceptschema (spec §8). Pure functies zonder React of DOM:
 // vaste posities in het viewBox-assenstelsel, de schaal van de meterkastbalk en de vermogens per leiding/kabel.
+import type { HeatSource } from '../../data/heatSources';
 import type { Analysis } from '../../model/analysis';
 import { batteryUsableEnergy } from '../../model/battery';
 import { COMFORT_MARGIN_K, gainsAt, tankEnergy } from '../../model/building';
@@ -54,7 +55,7 @@ export const JUNCTION: Pt = { x: 124, y: 168 };
 /** Batterij (liggend blok) met tekst rechts ervan. */
 export const BATTERY = { x: 292, y: 150, w: 140, h: 36, textX: 452 } as const;
 
-/** Buitenunit van de lucht/water-warmtepomp. */
+/** Warmtepomp: buitenunit (lucht/water) of binnenunit met de bron in de bodem (water/water). */
 export const HEAT_PUMP = {
   x: 16,
   y: 200,
@@ -569,6 +570,9 @@ export function windowRefs(a: Analysis): WindowRefs {
 export interface HourState {
   t: number;
   outdoorC: number;
+  /** warmtebron en brontemperatuur (lucht: = buitentemperatuur) [°C], spec §5.2a */
+  source: HeatSource;
+  sourceC: number;
   /** aanvoertemperatuur volgens de stooklijn [°C] */
   supplyC: number;
   /** laadtemperatuur van de boiler (boilerbedrijf) [°C] */
@@ -635,6 +639,8 @@ export function hourState(a: Analysis, t: number): HourState {
   return {
     t,
     outdoorC: s.outdoorC[t],
+    source: input.heatPump.source,
+    sourceC: s.sourceC[t],
     supplyC: supplyTemperature(input.heatPump, b.designOutdoorC, s.outdoorC[t]),
     dhwTempC: b.dhw.tankTempC,
     qHeatPump,

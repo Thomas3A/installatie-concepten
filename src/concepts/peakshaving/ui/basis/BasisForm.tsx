@@ -1,4 +1,5 @@
-// Velden van de open Basis per gebouwfunctie (UX-plan §3.1): woning 6, meerdere woningen 7, kantoor 8 velden.
+// Velden van de open Basis per gebouwfunctie (UX-plan §3.1): woning 7, meerdere woningen 8, kantoor 9 velden (de
+// warmtebron, spec §5.2a, kwam er later bij).
 // Bij grootverbruik komt de cel "Gecontracteerd vermogen" erbij. Alle andere invoer staat in Meer instellingen
 // (wat er is) of in Wat als? (wat je kiest).
 import { LARGE_CONNECTION_ID } from '../../data/connections';
@@ -14,6 +15,7 @@ import {
   KindField,
   NightSetbackField,
   ShareField,
+  SourceField,
   UseHoursField,
 } from './fields';
 import s from './Basis.module.css';
@@ -28,6 +30,7 @@ export function BasisForm() {
       {kind === 'multi' && <DwellingsField />}
       <DesignLoadField />
       <EmitterField />
+      <SourceField />
       {/* kantoor: tapwater staat in Meer instellingen › Tapwater; wel gebruikstijden en nachtverlaging */}
       {office ? (
         <>

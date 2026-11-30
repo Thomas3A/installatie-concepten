@@ -108,9 +108,9 @@ describe('Verdieping: opbouw', () => {
 
   it('tabbladen in de volgorde van TAB_LABELS met Schema als standaard; ids en aria blijven', () => {
     render(<DepthSection />);
-    expect(tabNames()).toEqual(['Schema', 'Koude week', 'Jaar', 'Gevoeligheid', 'Uitleg']);
+    expect(tabNames()).toEqual(['Schema', 'Koude week', 'Jaar', 'COP', 'Gevoeligheid', 'Uitleg']);
     expect(tabNames()).toEqual(Object.values(TAB_LABELS));
-    expect(DEPTH_TABS).toEqual(['concept', 'koude-week', 'jaar', 'gevoeligheid', 'uitleg']);
+    expect(DEPTH_TABS).toEqual(['concept', 'koude-week', 'jaar', 'cop', 'gevoeligheid', 'uitleg']);
     for (const t of DEPTH_TABS) {
       expect(tabButtonId(t)).toBe(`ps-tab-${t}`);
       expect(tabPanelId(t)).toBe(`ps-panel-${t}`);
@@ -120,7 +120,7 @@ describe('Verdieping: opbouw', () => {
     }
     expect(tab('Schema').getAttribute('aria-selected')).toBe('true');
     // roving tabindex: alleen het gekozen tabblad is een tabstop
-    expect(screen.getAllByRole('tab').map((t) => t.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+    expect(screen.getAllByRole('tab').map((t) => t.tabIndex)).toEqual([0, -1, -1, -1, -1, -1]);
     const panel = screen.getByRole('tabpanel');
     expect(panel.id).toBe('ps-panel-concept');
     expect(panel.getAttribute('aria-labelledby')).toBe('ps-tab-concept');

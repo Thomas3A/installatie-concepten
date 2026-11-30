@@ -14,13 +14,8 @@ import {
   WARMUP_HOURS,
   type Schedule,
 } from './building';
-import {
-  bufferChargeTemperature,
-  capacityFactor,
-  cop,
-  designReturnTemperature,
-  supplyTemperature,
-} from './heatPump';
+import { bufferChargeTemperature, designReturnTemperature, supplyTemperature } from './heatPump';
+import { sourceCapacityFactor, sourceTemperatureSeries, systemCop } from './heatSource';
 import { computeIdealDemand } from './idealDemand';
 import type {
   Building,
@@ -44,8 +39,11 @@ export interface PreparedYear {
   schedule: Schedule;
   /** Q_ideal uit pass 1 [kW] */
   qIdeal: Float64Array;
+  /** brontemperatuur [°C] (lucht: buitentemperatuur), spec §5.2a */
+  sourceC: Float64Array;
   capacityFactor: Float64Array;
   supplyC: Float64Array;
+  /** COP's incl. bronpomp (systeem-COP) */
   copSpace: Float64Array;
   copDhw: Float64Array;
   copBuffer: Float64Array;
@@ -54,7 +52,17 @@ export interface PreparedYear {
 }
 
 function curveKeyOf(b: Building, hp: HeatPump): string {
-  return [hp.emitterPreset, hp.maxSupplyC, hp.carnotEfficiency, b.designOutdoorC, b.dhw.tankTempC].join('|');
+  return [
+    hp.emitterPreset,
+    hp.maxSupplyC,
+    hp.carnotEfficiency,
+    b.designOutdoorC,
+    b.dhw.tankTempC,
+    hp.source,
+    hp.sourceTempC,
+    hp.sourceDropK,
+    hp.sourcePumpFraction,
+  ].join('|');
 }
 
 export function prepareYear(
@@ -65,11 +73,13 @@ export function prepareYear(
 ): PreparedYear {
   const n = HOURS_PER_YEAR;
   const schedule = buildSchedule(b, climate.startWeekday);
+  const q = qIdeal ?? computeIdealDemand(b, climate, schedule);
   const p: PreparedYear = {
     climate,
     building: b,
     schedule,
-    qIdeal: qIdeal ?? computeIdealDemand(b, climate, schedule),
+    qIdeal: q,
+    sourceC: sourceTemperatureSeries(hp, b.designLoadKw, climate.T, q, schedule.dhwDemand),
     capacityFactor: new Float64Array(n),
     supplyC: new Float64Array(n),
     copSpace: new Float64Array(n),
@@ -78,14 +88,16 @@ export function prepareYear(
     curveKey: curveKeyOf(b, hp),
   };
   const tBuf = bufferChargeTemperature(hp);
+  // stooklijn op de buitentemperatuur; capaciteit en COP op de brontemperatuur (lucht: dezelfde)
   for (let t = 0; t < n; t++) {
     const Te = climate.T[t];
+    const Tsrc = p.sourceC[t];
     const Tsup = supplyTemperature(hp, b.designOutdoorC, Te);
-    p.capacityFactor[t] = capacityFactor(Te);
+    p.capacityFactor[t] = sourceCapacityFactor(hp, Tsrc);
     p.supplyC[t] = Tsup;
-    p.copSpace[t] = cop(hp.carnotEfficiency, Te, Tsup);
-    p.copDhw[t] = cop(hp.carnotEfficiency, Te, b.dhw.tankTempC);
-    p.copBuffer[t] = cop(hp.carnotEfficiency, Te, tBuf);
+    p.copSpace[t] = systemCop(hp, Tsrc, Tsup);
+    p.copDhw[t] = systemCop(hp, Tsrc, b.dhw.tankTempC);
+    p.copBuffer[t] = systemCop(hp, Tsrc, tBuf);
   }
   return p;
 }
@@ -128,6 +140,8 @@ function allocSeries(): SimulationSeries {
     pGrid: f(),
     copSpace: f(),
     capacityKw: f(),
+    sourceC: f(),
+    supplyC: f(),
     dhwDemand: f(),
     dhwShortfall: f(),
   };
@@ -402,6 +416,8 @@ export function simulate(
       R.pGrid[t] = pNet;
       R.copSpace[t] = copCv;
       R.capacityKw[t] = capT;
+      R.sourceC[t] = prep.sourceC[t];
+      R.supplyC[t] = prep.supplyC[t];
       R.dhwDemand[t] = tap;
       R.dhwShortfall[t] = tapShortfall;
     }

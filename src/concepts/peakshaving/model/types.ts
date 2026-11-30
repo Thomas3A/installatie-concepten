@@ -1,9 +1,11 @@
 // Typen van het peakshaving-model. Eenheden intern: kW, kWh, °C/K en uren (spec §0.1).
 import type { ConnectionId } from '../data/connections';
 import type { EmitterPreset } from '../data/heatPumpCurves';
+import type { HeatSource } from '../data/heatSources';
 
 export type { ConnectionId } from '../data/connections';
 export type { EmitterPreset } from '../data/heatPumpCurves';
+export type { HeatSource } from '../data/heatSources';
 
 export type BuildingUse = 'residential' | 'office';
 
@@ -52,6 +54,14 @@ export interface Building {
 export type SizingMode = 'auto' | 'manual';
 
 export interface HeatPump {
+  /** warmtebron: buitenlucht (lucht/water) of bodem via gesloten bodemlus of WKO (water/water), spec §5.2a */
+  source: HeatSource;
+  /** bodemlus: ongestoorde bodemtemperatuur; WKO: warme bron aan het begin van het stookseizoen [°C]; lucht: 0 */
+  sourceTempC: number;
+  /** bodemlus: afkoeling van de brine bij aanhoudende vollast; WKO: daling over het stookseizoen [K]; lucht: 0 */
+  sourceDropK: number;
+  /** bronpomp: kW elektrisch per kW onttrokken bronwarmte; lucht: 0 (ventilator zit in de COP) */
+  sourcePumpFraction: number;
   emitterPreset: EmitterPreset;
   /** maximale aanvoertemperatuur van de warmtepomp [°C] */
   maxSupplyC: number;
@@ -59,7 +69,10 @@ export interface HeatPump {
   /** elektrisch bijstookelement [kW], COP 1; 0 = geen */
   backupHeaterKw: number;
   sizingMode: SizingMode;
-  /** thermisch vermogen bij A7/W35 [kW] (bij 'auto' overschreven door de dimensionering) */
+  /**
+   * thermisch vermogen bij het beoordelingspunt van de bron [kW]: A7/W35 (lucht), B0/W35 (bodemlus), W10/W35 (WKO);
+   * bij 'auto' overschreven door de dimensionering
+   */
   nominalKw: number;
 }
 
@@ -149,8 +162,13 @@ export interface SimulationSeries {
   pBattery: Float64Array;
   /** netvermogen WP-groep (aan de meter) */
   pGrid: Float64Array;
+  /** COP ruimteverwarming incl. bronpomp (systeem-COP) */
   copSpace: Float64Array;
   capacityKw: Float64Array;
+  /** brontemperatuur (lucht: buitentemperatuur; bodemlus: brine; WKO: warme bron) [°C] */
+  sourceC: Float64Array;
+  /** aanvoertemperatuur volgens de stooklijn [°C] */
+  supplyC: Float64Array;
   dhwDemand: Float64Array;
   dhwShortfall: Float64Array;
 }

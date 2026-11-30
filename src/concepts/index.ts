@@ -28,7 +28,7 @@ export const CONCEPTS: ConceptDef[] = [
     id: 'peakshaving',
     titel: 'Peakshaving warmtepomp met buffer en batterij',
     beschrijving:
-      'Hoeveel buffervat en batterij zijn nodig om met een lucht/water-warmtepomp binnen de elektrische aansluiting te blijven? Uursimulatie met referentiejaren.',
+      'Hoeveel buffervat en batterij zijn nodig om met een warmtepomp (lucht/water, bodemlus of WKO) binnen de elektrische aansluiting te blijven? Uursimulatie met referentiejaren en de COP inzichtelijk.',
     status: 'actief',
     route: '/peakshaving',
     component: lazy(() => import('./peakshaving/ui/PeakshavingPage')),
